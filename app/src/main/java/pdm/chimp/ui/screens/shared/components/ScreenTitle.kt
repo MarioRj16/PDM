@@ -1,0 +1,24 @@
+package pdm.chimp.ui.screens.shared.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+private const val TITLE_PADDING = 16
+
+/**
+ * Displays the screen title.
+ *
+ * @param title the title to be displayed
+ */
+@Composable
+fun ScreenTitle(title: String,modifier: Modifier = Modifier.padding(TITLE_PADDING.dp)) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = modifier
+    )
+}
