@@ -39,7 +39,8 @@ fun IconButton(
     iconModifier: Modifier = Modifier,
     shape: Boolean = false,
     text: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+   // transparent : Boolean = true,
 ) {
     Button(
         onClick = onClick,

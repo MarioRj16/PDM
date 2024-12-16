@@ -10,6 +10,7 @@
     <string name="home_welcome_guest_text">Welcome</string>
     <string name="home_channelsButton_text">Your Channels</string>
     <string name="home_searchButton_text">Find New Channels</string>
+    <string name="home_createChannelButton_text">Create New Channel</string>
     <string name="home_invitationsButton_text">Invitations</string>
     <string name="home_loginButton_text">Login</string>
     <string name="home_registerButton_text">Register</string>

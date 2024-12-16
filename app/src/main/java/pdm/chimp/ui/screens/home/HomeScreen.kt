@@ -1,12 +1,16 @@
 package pdm.chimp.ui.screens.home
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,21 +31,21 @@ private const val LOGO_MAX_HEIGHT_FACTOR = 0.5f
 private const val BUTTON_MAX_WIDTH_FACTOR = 0.5f
 
 private const val WELCOME_TEXT_PADDING = 14
-
 @Composable
 fun HomeScreen(
     loggedIn: Boolean,
-    username: String?,
+    username: String,
     onSearchChannelsClick: () -> Unit,
     onFetchChannelsClick: () -> Unit,
+    onCreateChannel: () -> Unit,
     onFetchInvitationsClick: () -> Unit,
+    onInviteUserClick: () -> String,
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onAboutClick: () -> Unit,
     loadingState: HomeViewModel.HomeLoadingState
 ) {
-
     ChimpScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -53,101 +57,113 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
-            //LOGO CODE IF WE EVER CREATE ONE
-/*
-            Box {
-                Image(
-                    painter = painterResource(R.drawable.logo),
-                    contentDescription = null,//stringResource(R.string.logo_content_description),
-                    modifier = Modifier
-                        .fillMaxWidth(LOGO_MAX_WIDTH_FACTOR)
-                        .fillMaxHeight(LOGO_MAX_HEIGHT_FACTOR)
-                )
-
-                if (loadingState == HomeLoadingState.LOADING)
-                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                        LoadingSpinner()
-                    }
-            }
-
- */
 
             Text(
-                text = if (loggedIn)
-                    stringResource(R.string.home_welcome_text, username!!)
-                else
-                    stringResource(R.string.home_welcome_guest_text),
-                style = MaterialTheme.typography.labelSmall,
+                text = if (loggedIn) stringResource(R.string.home_welcome_text) + " $username"
+                else stringResource(R.string.home_welcome_guest_text),
+                style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth(WELCOME_TEXT_WIDTH_FACTOR)
                     .padding(bottom = WELCOME_TEXT_PADDING.dp)
             )
-
-            IconButton(
-                onClick = onFetchChannelsClick,
-                enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
-                painter = painterResource(R.drawable.icon_fetch_channels),
-                contentDescription = "",//stringResource(R.string.home_playButton_description),
-                text = stringResource(R.string.home_channelsButton_text),
-                modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
-            )
-
-            IconButton(
-                onClick = onSearchChannelsClick,
-                enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
-                painter = painterResource(R.drawable.icon_search),
-                contentDescription = "",//stringResource(R.string.home_playButton_description),
-                text = stringResource(R.string.home_searchButton_text),
-                modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
-            )
-
-            IconButton(
-                onClick = onFetchInvitationsClick,
-                enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
-                painter = painterResource(R.drawable.icon_invitation),
-                contentDescription = "",//stringResource(R.string.home_playButton_description),
-                text = stringResource(R.string.home_invitationsButton_text),
-                modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
-            )
-
             if (!loggedIn) {
                 IconButton(
                     onClick = onLoginClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
                     painter = painterResource(R.drawable.icon_login),
-                    contentDescription = "",//stringResource(R.string.home_loginButton_description),
+                    contentDescription = stringResource(R.string.home_loginButton_text),
                     text = stringResource(R.string.home_loginButton_text),
-                    modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
                 )
 
                 IconButton(
                     onClick = onRegisterClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
                     painter = painterResource(R.drawable.icon_register),
-                    contentDescription = "",//stringResource(R.string.home_registerButton_description),
+                    contentDescription = stringResource(R.string.home_registerButton_text),
                     text = stringResource(R.string.home_registerButton_text),
-                    modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
                 )
             } else {
+
+                IconButton(
+                    onClick = onFetchChannelsClick,
+                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
+                    painter = painterResource(R.drawable.icon_fetch_channels),
+                    contentDescription = stringResource(R.string.home_channelsButton_text),
+                    text = stringResource(R.string.home_channelsButton_text),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp) // Set icon size
+                )
+
+                IconButton(
+                    onClick = onSearchChannelsClick,
+                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
+                    painter = painterResource(R.drawable.icon_search),
+                    contentDescription = stringResource(R.string.home_searchButton_text),
+                    text = stringResource(R.string.home_searchButton_text),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
+                )
+
+                IconButton(
+                    onClick = onCreateChannel,
+                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
+                    painter = painterResource(R.drawable.icon_plus),
+                    contentDescription = stringResource(R.string.home_createChannelButton_text),
+                    text = stringResource(R.string.home_createChannelButton_text),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
+                )
+
+                IconButton(
+                    onClick = onFetchInvitationsClick,
+                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
+                    painter = painterResource(R.drawable.icon_invitation),
+                    contentDescription = stringResource(R.string.home_invitationsButton_text),
+                    text = stringResource(R.string.home_invitationsButton_text),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
+                )
+
                 IconButton(
                     onClick = onLogoutClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
                     painter = painterResource(R.drawable.icon_logout),
-                    contentDescription = "",//stringResource(R.string.home_logoutButton_description),
+                    contentDescription = stringResource(R.string.home_logoutButton_text),
                     text = stringResource(R.string.home_logoutButton_text),
-                    modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
                 )
-
             }
 
             IconButton(
                 onClick = onAboutClick,
                 enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
                 painter = painterResource(R.drawable.icon_info),
-                contentDescription = "",//stringResource(R.string.home_aboutButton_description),
+                contentDescription = stringResource(R.string.home_about),
                 text = stringResource(R.string.home_about),
-                modifier = Modifier.fillMaxWidth(BUTTON_MAX_WIDTH_FACTOR)
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .padding(vertical = 8.dp),
+                iconModifier = Modifier.size(24.dp)
             )
         }
     }
@@ -160,10 +176,12 @@ private const val WELCOME_TEXT_WIDTH_FACTOR = 0.9f
 private fun HomeScreenPreview() {
     HomeScreen(
         loggedIn = false,
-        username = null,
+        username = "",
         onSearchChannelsClick = {},
         onFetchChannelsClick = {},
+        onCreateChannel = {},
         onFetchInvitationsClick = {},
+        onInviteUserClick = {""},
         onLoginClick = {},
         onRegisterClick = {},
         onLogoutClick = {},
@@ -180,7 +198,9 @@ private fun UserHomeScreenPreview() {
         username = "John Doe",
         onSearchChannelsClick = {},
         onFetchChannelsClick = {},
+        onCreateChannel = {},
         onFetchInvitationsClick = {},
+        onInviteUserClick = { "TEST"},
         onLoginClick = {},
         onRegisterClick = {},
         onLogoutClick = {},

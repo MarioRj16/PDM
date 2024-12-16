@@ -13,7 +13,7 @@ class RegisterActivity:ComponentActivity() {
 
         setContent{
             RegisterScreen(
-                onRegister = {_,_,_,_ -> },
+                onRegister = {_,_,_,_,_-> },
                 onRedirectLogin ={
                     val intent = Intent(this, LoginActivity::class.java)
                     startActivity(intent)

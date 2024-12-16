@@ -1,5 +1,8 @@
 package pdm.chimp.ui.screens.messages
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import pdm.chimp.R
 import pdm.chimp.ui.screens.ChimpScreen
+import pdm.chimp.ui.screens.channels.ChannelItemModel
 import pdm.chimp.ui.screens.channels.MessageModel
 import pdm.chimp.ui.screens.channels.UserModel
 import pdm.chimp.ui.screens.shared.components.IconButton
@@ -32,18 +37,27 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MessagesScreen(
+    channel: ChannelItemModel, //change model
     messages: List<MessageModel>,
     user: UserModel,
     onSendMessage: (String) -> Unit,
-    onGoBack: () -> Unit
+    onGoBack: () -> Unit,
+    onGoSettings : (Int) -> Unit
 ) {
-    var messageText by remember { mutableStateOf("") } // Message input state
-    val listState = rememberLazyListState()            // List state for LazyColumn
+    var messageText by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
 
+    val isNearBottom by remember {
+        derivedStateOf {
+            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+            lastVisibleItemIndex != null && lastVisibleItemIndex >= messages.size - 2
+        }
+    }
+
     LaunchedEffect(messages.size) {
-        coroutineScope.launch {
-            if (messages.isNotEmpty()) {
+        if (isNearBottom) {
+            coroutineScope.launch {
                 listState.animateScrollToItem(messages.size - 1)
             }
         }
@@ -63,9 +77,17 @@ fun MessagesScreen(
                         modifier = Modifier.size(36.dp),
                     )
                 },
+                actions = {
+                    IconButton(
+                        onClick = { onGoSettings(channel.id) },
+                        painter = painterResource(id = R.drawable.icon_settings),
+                        contentDescription = "Settings",
+                        modifier = Modifier.size(36.dp),
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF001F4D), // Dark blue background color
-                    titleContentColor = Color.White, // White title color
+                    containerColor = Color(0xFF001F4D), //dark blue
+                    titleContentColor = Color.White,
                     actionIconContentColor = Color.White,
                 ),
                 modifier = Modifier.fillMaxWidth()
@@ -75,7 +97,7 @@ fun MessagesScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(
-                    state = listState,   // Set the list state for LazyColumn
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(bottom = 60.dp),
@@ -89,10 +111,10 @@ fun MessagesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
-                        .padding(8.dp)
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedTextField(
@@ -169,17 +191,19 @@ fun MessagesScreenPreview() {
     val user = UserModel(1, "User 1", "a@gmail.com")
     var messages by remember { mutableStateOf(createRandomMessageModels(user)) }
     MessagesScreen(
+        channel = ChannelItemModel(1, "Channel 1", messages.last(), messages.size),
         messages = messages,
         user = user,
         onSendMessage = { message -> messages = messages + createMessage(message, user) },
-        onGoBack = {}
+        onGoBack = {},
+        onGoSettings = {}
     )
 }
 
 private fun createRandomMessageModels(user: UserModel): List<MessageModel> {
-    val otherUser = UserModel(2, "User 2", "y@example.com")
+    val otherUser = UserModel(2, "arlsi", "y@example.com")
     return listOf(
-        createMessage("Hi", otherUser),
+        createMessage("Hi!", otherUser),
         createMessage("Hello", user),
         createMessage("How are you?", otherUser),
         createMessage("I'm good, thanks!", user),
