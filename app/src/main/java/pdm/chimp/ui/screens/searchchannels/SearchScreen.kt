@@ -1,20 +1,236 @@
 package pdm.chimp.ui.screens.searchchannels
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import pdm.chimp.R
+import pdm.chimp.ui.screens.shared.components.PaginationFooter
 import pdm.chimp.ui.screens.ChimpScreen
+import pdm.chimp.ui.screens.shared.components.IconButton
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen (
+fun SearchScreen(
+    searchChannels: (String, Int, Int) -> ChannelSearchResult,
+    joinChannel: (Int) -> Unit,
+    navigateToChannel: (Int) -> Unit,
+    currentUserId: Int,
+    onGoBack: ()-> Unit
+) {
+    var searchTerm by remember { mutableStateOf("") }
+    var page by remember { mutableStateOf(1) }
+    val pageSize = 10
+    var totalPages by remember { mutableStateOf(0) }
+    var hasPrevious by remember { mutableStateOf(false) }
+    var hasNext by remember { mutableStateOf(false) }
+    var publicChannels by remember { mutableStateOf(listOf<Channel>()) }
+    var loading by remember { mutableStateOf(false) }
 
-){
-    ChimpScreen {
-        Column(
-
-        ) {
-
-        }
+    LaunchedEffect(searchTerm, page) {
+        loading = true
+        val result = searchChannels(searchTerm, page, pageSize)
+        publicChannels = result.channels
+        totalPages = result.totalPages
+        hasPrevious = result.hasPrevious
+        hasNext = result.hasNext
+        loading = false
     }
 
+    ChimpScreen {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            TopAppBar(
+                title = { Text("Search Channels") },
+                navigationIcon = {
+                    IconButton(
+                        onClick = { onGoBack() },
+                        painter = painterResource(id = R.drawable.icon_left_arrow),
+                        contentDescription = "Menu",
+                        modifier = Modifier.size(36.dp),
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF001F4D), // Dark blue background color
+                    titleContentColor = Color.White, // White title color
+                    actionIconContentColor = Color.White,
+
+                    ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BasicTextField(
+                    value = searchTerm,
+                    onValueChange = { searchTerm = it },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(8.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White), // Set text color to white
+                    decorationBox = { innerTextField ->
+                        if (searchTerm.isEmpty()) {
+                            Text(
+                                "Search Channels",
+                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.White.copy(alpha = 0.5f)), // Set placeholder text color
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = { page = 1 }) { // Reset to page 1 on search
+                    Text("Search")
+                }
+            }
+
+            // Channels List or Loading/Empty Message
+            if (loading) {
+                Text("Loading channels...", style = MaterialTheme.typography.bodyLarge)
+            } else if (publicChannels.isEmpty()) {
+                Text("No channels found.", style = MaterialTheme.typography.bodyLarge)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(publicChannels) { channel ->
+                            ChannelListItem(
+                                channel = channel,
+                                currentUserId = currentUserId,
+                                onJoin = {
+                                    joinChannel(it)
+                                    navigateToChannel(it) // Navigate after joining
+                                },
+                                onGoToChannel = { navigateToChannel(it) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Pagination Footer
+            PaginationFooter(
+                hasPrevious = hasPrevious,
+                hasNext = hasNext,
+                currentPage = page,
+                onPrevious = { if (hasPrevious) page -= 1 },
+                onNext = { if (hasNext) page += 1 }
+            )
+        }
+    }
+}
+
+@Composable
+fun ChannelListItem(
+    channel: Channel,
+    currentUserId: Int,
+    onJoin: (Int) -> Unit,
+    onGoToChannel: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).padding(8.dp)
+        ) {
+            Text(
+                text = channel.name,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = "Owner: ${channel.owner.username}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+        }
+        if (channel.members.any { it.userId == currentUserId }) {
+            Button(
+                onClick = { onGoToChannel(channel.id) },
+                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.primary)
+            ) {
+                Text("Go")
+            }
+        } else {
+            Button(
+                onClick = { onJoin(channel.id) },
+                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary)
+            ) {
+                Text("Join")
+            }
+        }
+    }
+}
+
+// Models
+data class Channel(
+    val id: Int,
+    val name: String,
+    val owner: User,
+    val members: List<User>
+)
+
+data class User(
+    val userId: Int,
+    val username: String
+)
+
+data class ChannelSearchResult(
+    val channels: List<Channel>,
+    val totalPages: Int,
+    val hasPrevious: Boolean,
+    val hasNext: Boolean
+)
+
+@Preview
+@Composable
+fun SearchScreenPreview() {
+
+    val channels = createMultipleChannels(20)
+    SearchScreen(
+        searchChannels = { _, _, _ ->
+            ChannelSearchResult(
+                channels = channels,
+                totalPages = 1,
+                hasPrevious = false,
+                hasNext = false
+            )
+        },
+        joinChannel = {},
+        navigateToChannel = {},
+        currentUserId = 1,
+        onGoBack = {}
+    )
+}
+
+fun createMultipleChannels(number: Int):List<Channel>{
+
+    val channels = mutableListOf<Channel>()
+    for (i in 1..number){
+        channels.add(Channel(i, "Channel $i", User(i, "Owner $i"), listOf(User(i, "Owner $i"))))
+    }
+    return channels
 }

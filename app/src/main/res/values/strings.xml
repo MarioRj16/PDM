@@ -15,7 +15,7 @@
     <string name="home_loginButton_text">Login</string>
     <string name="home_registerButton_text">Register</string>
     <string name="home_logoutButton_text">Logout</string>
-
+    <string name="home_invite_user_button_text">Create Registration Token</string>
     <!-- Login -->
     <string name="login_title">Login</string>
     <string name="login_no_account">Don\'t have an account?</string>

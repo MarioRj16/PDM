@@ -1,6 +1,9 @@
 package pdm.chimp.ui.screens.home
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,14 +14,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +54,9 @@ fun HomeScreen(
     onAboutClick: () -> Unit,
     loadingState: HomeViewModel.HomeLoadingState
 ) {
+    var showInviteDialog by remember { mutableStateOf(false) }
+    var inviteLink by remember { mutableStateOf("") }
+
     ChimpScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -142,6 +153,21 @@ fun HomeScreen(
                 )
 
                 IconButton(
+                    onClick = {
+                        inviteLink = onInviteUserClick()
+                        showInviteDialog = true
+                    },
+                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
+                    painter = painterResource(R.drawable.icon_register),
+                    contentDescription = stringResource(R.string.home_invite_user_button_text),
+                    text = stringResource(R.string.home_invite_user_button_text),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .padding(vertical = 8.dp),
+                    iconModifier = Modifier.size(24.dp)
+                )
+
+                IconButton(
                     onClick = onLogoutClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
                     painter = painterResource(R.drawable.icon_logout),
@@ -166,7 +192,39 @@ fun HomeScreen(
                 iconModifier = Modifier.size(24.dp)
             )
         }
+
+        if (showInviteDialog) {
+            InviteDialog(inviteLink = inviteLink, onDismiss = { showInviteDialog = false })
+        }
     }
+}
+
+@Composable
+fun InviteDialog(inviteLink: String, onDismiss: () -> Unit) {
+    val clipboardManager = LocalClipboardManager.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = "Invite Token")
+        },
+        text = {
+            Text(text = inviteLink)
+        },
+        confirmButton = {
+            Button(onClick = {
+                clipboardManager.setText(AnnotatedString(inviteLink))
+                onDismiss()
+            }) {
+                Text(text = "copy and close")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text(text = "close")
+            }
+        }
+    )
 }
 
 private const val WELCOME_TEXT_WIDTH_FACTOR = 0.9f
@@ -181,7 +239,7 @@ private fun HomeScreenPreview() {
         onFetchChannelsClick = {},
         onCreateChannel = {},
         onFetchInvitationsClick = {},
-        onInviteUserClick = {""},
+        onInviteUserClick = { "" },
         onLoginClick = {},
         onRegisterClick = {},
         onLogoutClick = {},
@@ -200,7 +258,7 @@ private fun UserHomeScreenPreview() {
         onFetchChannelsClick = {},
         onCreateChannel = {},
         onFetchInvitationsClick = {},
-        onInviteUserClick = { "TEST"},
+        onInviteUserClick = { "MOCK" },
         onLoginClick = {},
         onRegisterClick = {},
         onLogoutClick = {},
