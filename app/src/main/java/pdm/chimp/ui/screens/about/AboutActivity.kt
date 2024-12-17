@@ -19,7 +19,7 @@ class AboutActivity : ComponentActivity(){
             AboutScreen(
                 onOpenUrl = { openURL(it) },
                 onSendEmail = { sendEmail(it) },
-                onBackButtonClicked = { finish() }
+                onGoBack = { finish() }
             )
         }
     }

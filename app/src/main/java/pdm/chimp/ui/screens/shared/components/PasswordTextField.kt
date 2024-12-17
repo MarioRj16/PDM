@@ -18,35 +18,31 @@ import androidx.compose.ui.unit.dp
 import pdm.chimp.R
 
 @Composable
-fun passwordTextField(label:String = "Password"):String {
-    var password by remember { mutableStateOf("") }
+fun PasswordTextField(
+    label: String = "Password",
+    password: String,
+    onPasswordChange: (String) -> Unit
+) {
     var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = password,
-        onValueChange = { password = it },
+        onValueChange = { onPasswordChange(it) },
         label = { Text(label) },
         singleLine = true,
         placeholder = { Text(label) },
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
-            //icon
-            val painter = if (passwordVisible) painterResource(R.drawable.icon_visibility_on) else painterResource(
-                R.drawable.icon_visible_off)
-            // Please provide localized description for accessibility services
+            val painter = if (passwordVisible) painterResource(R.drawable.icon_visibility_on)
+            else painterResource(R.drawable.icon_visible_off)
             val description = if (passwordVisible) "Hide password" else "Show password"
 
             IconButton(
                 painter = painter,
-                onClick = {passwordVisible = !passwordVisible},
+                onClick = { passwordVisible = !passwordVisible },
                 contentDescription = description,
                 modifier = Modifier.size(25.dp)
             )
-
-
         }
-
-
     )
-    return password
 }

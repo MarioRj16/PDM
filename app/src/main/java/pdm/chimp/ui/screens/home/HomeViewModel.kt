@@ -27,6 +27,30 @@ class HomeViewModel(
     val isLoggedIn
         get() = _isLoggedIn
 
+    val username
+        get() = ""//TODO()
+
+
+    fun loadHome(){
+        _state =HomeState.LOADING_HOME
+
+        //TODO( NEED LOGIC TO LOAD HOME
+        viewModelScope.launch {
+//add logic
+            _state = HomeState.HOME_LOADED
+        }
+
+    }
+
+
+    fun login(){
+
+
+    }
+
+
+
+
     enum class HomeState {
         IDLE,
         LOADING_HOME,

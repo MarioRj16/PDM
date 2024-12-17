@@ -33,10 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
 import pdm.chimp.ui.screens.ChimpScreen
-import pdm.chimp.ui.screens.authentication.login.LoginScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
+import pdm.chimp.ui.screens.shared.components.PasswordTextField
 import pdm.chimp.ui.screens.shared.components.ScreenTitle
-import pdm.chimp.ui.screens.shared.components.passwordTextField
 import pdm.chimp.ui.theme.LightBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,29 +44,35 @@ fun RegisterScreen(
     onRegister:(String,String,String,String,String) -> Unit,
     onRedirectLogin:() -> Unit
 ){
+    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordConfirm by remember { mutableStateOf("") }
+    var invitationToken by remember { mutableStateOf("") }
+    var alert by remember { mutableStateOf(false) }
     ChimpScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize()
         ){
             ScreenTitle(title = stringResource(R.string.register_title))
-            var username by remember { mutableStateOf("") }
+
             OutlinedTextField(
                 value = username,
                 onValueChange = {username = it},
                 singleLine = true,
                 label = { Text("Username") }
             )
-            var email by remember { mutableStateOf("") }
+
             OutlinedTextField(
                 value =email,
                 onValueChange = {email = it},
                 singleLine = true,
                 label = { Text("Email") }
             )
-            val password = passwordTextField()
-            val confirmPassword = passwordTextField("Confirm Password")
-            var alert by remember { mutableStateOf(false) }
+            PasswordTextField(password = password, onPasswordChange = {password = it})
+            PasswordTextField("Confirm Password", passwordConfirm) { passwordConfirm = it }
+
             if(alert){
                 AlertDialog(
                     onDismissRequest = { alert = false },
@@ -93,7 +98,7 @@ fun RegisterScreen(
 
             }
 
-            var invitationToken by remember { mutableStateOf("") }
+
             OutlinedTextField(
                 value = invitationToken,
                 onValueChange = {invitationToken = it},
@@ -102,10 +107,10 @@ fun RegisterScreen(
             )
             IconButton(
                 onClick = {
-                    if(password != confirmPassword)
+                    if(password != passwordConfirm)
                         alert = true
                     else
-                        onRegister(username,email,password,confirmPassword,invitationToken)
+                        onRegister(username,email,password,passwordConfirm,invitationToken)
                 },
                 painter = painterResource(id = R.drawable.icon_login),
                 contentDescription = "",

@@ -34,87 +34,61 @@ import pdm.chimp.R
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
 import pdm.chimp.ui.screens.shared.components.ScreenTitle
-import pdm.chimp.ui.screens.shared.components.passwordTextField
+import pdm.chimp.ui.screens.shared.components.PasswordTextField
 import pdm.chimp.ui.theme.LightBlue
 
 @Composable
 fun LoginScreen(
-    onRedirectRegister:() -> Unit,
-    onLogin:(String,String) -> Unit
+    onRedirectRegister: () -> Unit,
+    onLogin: (String, String) -> Unit
 ) {
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") } // Estado compartilhado da senha
+
     ChimpScreen {
-        Column (
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize()
-        ){
+        ) {
             ScreenTitle(title = stringResource(R.string.login_title))
-            var username by remember { mutableStateOf("") }
+
             OutlinedTextField(
                 value = username,
-                onValueChange = {username = it},
+                onValueChange = { username = it },
                 singleLine = true,
-                label = { Text("Username")}
-            )
-            /*
-            var password by remember { mutableStateOf("") }
-            var passwordVisible by remember { mutableStateOf(false) }
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Password") },
-                singleLine = true,
-                placeholder = { Text("Password") },
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                trailingIcon = {
-                    //icon
-                    val painter = if (passwordVisible) painterResource(R.drawable.icon_visibility_on) else painterResource(R.drawable.icon_visible_off)
-                    // Please provide localized description for accessibility services
-                    val description = if (passwordVisible) "Hide password" else "Show password"
-
-                    IconButton(
-                        painter = painter,
-                        onClick = {passwordVisible = !passwordVisible},
-                        contentDescription = description,
-                        modifier = Modifier.size(25.dp)
-                    )
-
-
-                }
+                label = { Text("Username") }
             )
 
-             */
-            val password = passwordTextField()
-            //TODO(CONFIRM IF WE CATCH PASSWORD CORRECTLY)
+            PasswordTextField(
+                password = password,
+                onPasswordChange = { password = it }
+            )
+
             IconButton(
-                onClick = {onLogin(username,password)},
+                onClick = { onLogin(username, password) },
                 painter = painterResource(id = R.drawable.icon_login),
                 contentDescription = "",
                 text = stringResource(R.string.login_title),
                 modifier = Modifier.size(90.dp)
             )
-            ScreenTitle(title = stringResource(R.string.login_no_account), modifier = Modifier.offset(y = (-16).dp))
-            ClickableText(AnnotatedString(stringResource((R.string.login_redirect_register))),
-                onClick ={
-                    onRedirectRegister()},
+
+            ScreenTitle(
+                title = stringResource(R.string.login_no_account),
+                modifier = Modifier.offset(y = (-16).dp)
+            )
+            ClickableText(
+                AnnotatedString(stringResource((R.string.login_redirect_register))),
+                onClick = { onRedirectRegister() },
                 style = MaterialTheme.typography.titleLarge.copy(
                     color = LightBlue,
                     textDecoration = TextDecoration.Underline
                 ),
                 modifier = Modifier.offset(y = (-16).dp)
-
             )
-
-
-
-
-
-
         }
     }
-
-
 }
+
 
 @Preview
 @Composable
