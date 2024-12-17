@@ -41,11 +41,10 @@ import pdm.chimp.ui.theme.LightBlue
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
-    onRegister:(String,String,String,String,String) -> Unit,
+    onRegister:(String,String,String,String) -> Unit,
     onRedirectLogin:() -> Unit
 ){
     var username by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordConfirm by remember { mutableStateOf("") }
     var invitationToken by remember { mutableStateOf("") }
@@ -64,12 +63,6 @@ fun RegisterScreen(
                 label = { Text("Username") }
             )
 
-            OutlinedTextField(
-                value =email,
-                onValueChange = {email = it},
-                singleLine = true,
-                label = { Text("Email") }
-            )
             PasswordTextField(password = password, onPasswordChange = {password = it})
             PasswordTextField("Confirm Password", passwordConfirm) { passwordConfirm = it }
 
@@ -110,7 +103,7 @@ fun RegisterScreen(
                     if(password != passwordConfirm)
                         alert = true
                     else
-                        onRegister(username,email,password,passwordConfirm,invitationToken)
+                        onRegister(username,password,passwordConfirm,invitationToken)
                 },
                 painter = painterResource(id = R.drawable.icon_login),
                 contentDescription = "",
@@ -138,7 +131,7 @@ fun RegisterScreen(
 @Composable
 private fun RegisterScreenPreview(){
     RegisterScreen(
-        onRegister = {_,_,_,_,_ -> },
+        onRegister = {_,_,_,_ -> },
         onRedirectLogin = {}
     )
 }

@@ -1,10 +1,14 @@
 package pdm.chimp.ui.screens.authentication.register
 
-class RegisterViewModel(
-    //TODO(private val ChimpsService: ChimpService,)
-) {
+import pdm.chimp.ChimpService
+import pdm.chimp.ui.screens.ChimpViewModel
 
-        fun register(username: String, password: String,invitationToken:String) {
-            //Todo()
+class RegisterViewModel(
+        //private val sessionManager: SessionManager,
+        private val chimpService: ChimpService,
+):ChimpViewModel() {
+
+        fun register(username: String, password: String,passwordConfirmation:String,invitationToken:String) {
+           //todo(
         }
 }

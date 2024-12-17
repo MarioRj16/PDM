@@ -18,9 +18,8 @@ class LoginActivity:ChimpsActivity() {
         super.onCreate(savedInstanceState)
 
         lifecycleScope.launch {
-            viewModel.events.collect{
 
-            }
+            //viewModel.events.collect{ }
         }
 
 
@@ -32,11 +31,8 @@ class LoginActivity:ChimpsActivity() {
                     startActivity(intent)
                     },
                 onLogin ={ username, password ->
-                    //todo()
-            }
-
-
-
+                    viewModel.login(username, password)
+                    }
             )
 
         }
