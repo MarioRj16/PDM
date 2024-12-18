@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import pdm.chimp.ui.screens.ChimpsActivity
 import pdm.chimp.ui.screens.about.AboutActivity
 import pdm.chimp.ui.screens.authentication.login.LoginActivity
+import pdm.chimp.ui.screens.authentication.register.RegisterActivity
 import pdm.chimp.ui.screens.invitations.InvitationsActivity
 import pdm.chimp.ui.screens.searchchannels.SearchActivity
 
@@ -18,11 +19,12 @@ class HomeActivity: ChimpsActivity(){
 
     override fun onCreate(savedInstanceState: Bundle?){
         super.onCreate(savedInstanceState)
-
+/*
         lifecycleScope.launch{
             //viewModel.events.collect{}
         }
 
+ */
         setContent{
             HomeScreen(
                 loggedIn = viewModel.isLoggedIn,
@@ -60,7 +62,8 @@ class HomeActivity: ChimpsActivity(){
                     //RELOAD HOME MAYBE
                 },
                 onRegisterClick = {
-                    //TODO()
+                    val intent = Intent(this, RegisterActivity::class.java)
+                    startActivity(intent)
                 },
                 loadingState = viewModel.loadingState
 
