@@ -12,7 +12,7 @@ import pdm.chimp.models.output.MembershipOutputModel
 import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
 
-class InvitationsViewModel (
+open class InvitationsViewModel (
     private val chimpService: ChimpService,
 
 ): ChimpViewModel(chimpService) {

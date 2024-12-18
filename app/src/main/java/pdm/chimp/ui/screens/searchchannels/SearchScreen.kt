@@ -24,6 +24,7 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
+    channels: ChannelListOutputModel,
     searchChannels: (String, Int, Int) -> ChannelListOutputModel,
     joinChannel: (Int) -> Unit,
     navigateToChannel: (Int) -> Unit,
@@ -36,7 +37,7 @@ fun SearchScreen(
     var totalPages by remember { mutableStateOf(0) }
     var hasPrevious by remember { mutableStateOf(false) }
     var hasNext by remember { mutableStateOf(false) }
-    var publicChannels by remember { mutableStateOf(listOf<ChannelOutputModel>()) }
+    var publicChannels by remember { mutableStateOf(channels.channels) }
     var loading by remember { mutableStateOf(false) }
 
     LaunchedEffect(searchTerm, page) {
@@ -212,7 +213,18 @@ fun SearchScreenPreview() {
         joinChannel = {},
         navigateToChannel = {},
         currentUserId = 1,
-        onGoBack = {}
+        onGoBack = {},
+        channels =ChannelListOutputModel(
+            channels = channels,
+            totalPages = 1,
+            page = 1,
+            pageSize = 20,
+            hasPrevious = false,
+            hasNext = false,
+            totalSize = 20,
+            nextPage = null,
+            previousPage = null
+        )
     )
 }
 

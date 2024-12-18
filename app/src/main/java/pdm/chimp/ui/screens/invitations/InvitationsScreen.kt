@@ -13,13 +13,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
+import pdm.chimp.models.output.ChannelInvitationOutputModel
+import pdm.chimp.models.output.InvitationsListOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.PaginationFooter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InvitationsScreen(
-    viewModel: InvitationsViewModel,
+    uiState: InvitationsViewModel.InvitationsState ,
+    invitations: InvitationsListOutputModel,
+    loadPreviousPage: () -> Unit ,
+    loadNextPage: () -> Unit ,
+    acceptInvite: (Int) -> Unit,
+    declineInvite: (Int) -> Unit ,
     onBackClick: () -> Unit
 ) {
 
@@ -54,11 +62,11 @@ fun InvitationsScreen(
                 textAlign = TextAlign.Center
             )
 
-            if (uiState) {
+            if (uiState== InvitationsViewModel.InvitationsState.LOADING) {
                 CircularProgressIndicator(
                     modifier = Modifier.padding(top = 16.dp)
                 )
-            } else if (uiState.invitations.isEmpty()) {
+            } else if (uiState == InvitationsViewModel.InvitationsState.EMPTY) {
                 Text(
                     text = "No invitations available.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -73,20 +81,21 @@ fun InvitationsScreen(
                         modifier = Modifier.weight(1f), // Allows LazyColumn to take available space but not overlap footer
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(uiState.invitations) { invitation ->
+                        items(invitations.invitations) { invitation ->
                             InvitationItem(
                                 invitation = invitation,
-                                onAccept = { viewModel.acceptInvitation(invitation.channelId) },
-                                onDecline = { viewModel.declineInvitation(invitation.channelId) }
+                                //TODO(CONFIRM IF ITS THE CHANNELINVITATION ID OR CHANNEL ID
+                                onAccept = {acceptInvite(invitation.channelInvitationId) },
+                                onDecline = {declineInvite(invitation.channelInvitationId) }
                             )
                         }
                     }
                     PaginationFooter(
-                        hasPrevious = uiState.hasPrevious,
-                        hasNext = uiState.hasNext,
-                        currentPage = uiState.currentPage,
-                        onPrevious = { viewModel.loadPreviousPage() },
-                        onNext = { viewModel.loadNextPage() }
+                        hasPrevious = invitations.hasPrevious,
+                        hasNext = invitations.hasNext,
+                        currentPage = invitations.page,
+                        onPrevious = { loadPreviousPage() },
+                        onNext = { loadNextPage() }
                     )
                 }
             }
@@ -96,7 +105,7 @@ fun InvitationsScreen(
 
 @Composable
 fun InvitationItem(
-    invitation: ChannelInvitation,
+    invitation: ChannelInvitationOutputModel,
     onAccept: () -> Unit,
     onDecline: () -> Unit
 ) {
@@ -106,15 +115,15 @@ fun InvitationItem(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "${invitation.channelName} - ${invitation.role}",
+                text = "${invitation.channel.channelName} - ${invitation.role}",
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = "Inviter: ${invitation.inviterName}",
+                text = "Inviter: ${invitation.inviter.username}",
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "Invited on: ${invitation.invitedDate}",
+                text = "Invited on: ${invitation.createdAt}",
                 style = MaterialTheme.typography.bodySmall
             )
             Row(
@@ -139,7 +148,59 @@ fun InvitationItem(
 @Composable
 fun InvitationsScreenPreview() {
     InvitationsScreen(
-        viewModel = InvitationsViewModel(),
+        uiState = InvitationsViewModel.InvitationsState.SUCCESS,
+        invitations = InvitationsListOutputModel(
+            hasNext = false,
+            hasPrevious = false,
+            page = 1,
+            pageSize = 10,
+            totalPages = 1,
+            totalSize = 10,
+            previousPage = null,
+            nextPage = null,
+            invitations = listOf(
+                ChannelInvitationOutputModel(
+                    channelInvitationId = 1,
+                    role = "Owner",
+
+                    inviter = UserOutputModel(
+                        userId = 1,
+                        username = "inviter"
+                    ),
+                    channel = pdm.chimp.models.output.ChannelOutputModel(
+                        channelId = 1,
+                        channelName = "Channel 1",
+                        owner = UserOutputModel(
+                            userId = 2,
+                            username = "owner"
+                        ),
+                        createdAt = "2021-09-01T12:00:00",
+                        isPublic = true,
+                        members = pdm.chimp.models.output.MembershipListOutputModel(
+                            memberships = listOf(
+                                pdm.chimp.models.output.MembershipOutputModel(
+                                    membershipId = 1,
+                                    user = UserOutputModel(
+                                        userId = 1,
+                                        username = "member"
+                                    ),
+                                    channelId = 1,
+                                    role = "Member",
+                                    joinedAt = "2021-09-01T12:00:00"
+                                )
+                            ),
+                            size = 1
+                        )
+                    ),
+                    createdAt = "2021-09-01T12:00:00",
+                    inviteeId = 1
+                )
+            )
+        ),
+        loadPreviousPage = {},
+        loadNextPage = {},
+        acceptInvite = {},
+        declineInvite = {},
         onBackClick = {}
     )
 }

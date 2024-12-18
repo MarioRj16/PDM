@@ -44,7 +44,7 @@ fun MessagesScreen(
     user: UserOutputModel,
     onSendMessage: (String) -> Unit,
     onGoBack: () -> Unit,
-    onGoSettings : (Int) -> Unit
+    onGoSettings : () -> Unit
 ) {
     var messageText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -81,7 +81,7 @@ fun MessagesScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { onGoSettings(channel.channelId) },
+                        onClick = { onGoSettings() },
                         painter = painterResource(id = R.drawable.icon_settings),
                         contentDescription = "Settings",
                         modifier = Modifier.size(36.dp),

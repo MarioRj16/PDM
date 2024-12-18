@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
+import pdm.chimp.models.output.UserOutputModel
 
 
 sealed interface ViewModelOperationState {
@@ -22,18 +23,13 @@ sealed interface ViewModelOperationState {
         ViewModelOperationState
 }
 
-data class UserInfo(
-    val id : Int,
-    val username : String
-
-)
 
 open class ChimpViewModel(
     //private val sessionManager: SessionManager,
     private val chimpService: ChimpService
 ): ViewModel() {
 
-    private val _userInfoFlow: MutableStateFlow<UserInfo?> = MutableStateFlow(null)
+    private val _userInfoFlow: MutableStateFlow<UserOutputModel?> = MutableStateFlow(null)
 
     val userInfo
         get() = _userInfoFlow.asStateFlow()
