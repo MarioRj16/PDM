@@ -8,8 +8,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import pdm.chimp.ChimpService
 
 
 sealed interface ViewModelOperationState {
@@ -19,10 +22,24 @@ sealed interface ViewModelOperationState {
         ViewModelOperationState
 }
 
+data class UserInfo(
+    val id : Int,
+    val username : String
+
+)
+
+open class ChimpViewModel(
+    //private val sessionManager: SessionManager,
+    private val chimpService: ChimpService
+): ViewModel() {
+
+    private val _userInfoFlow: MutableStateFlow<UserInfo?> = MutableStateFlow(null)
+
+    val userInfo
+        get() = _userInfoFlow.asStateFlow()
 
 
-open class ChimpViewModel: ViewModel() {
-
+    /*
     private var retryFunction: (suspend CoroutineScope.() -> Unit)? = null
 
     var viewOperationState by mutableStateOf<ViewModelOperationState>(ViewModelOperationState.Idle)
@@ -78,4 +95,6 @@ open class ChimpViewModel: ViewModel() {
         if (retry != null)
             viewModelActionWithRetry(function = retry)
     }
+
+     */
 }

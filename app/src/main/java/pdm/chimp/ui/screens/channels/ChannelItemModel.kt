@@ -8,6 +8,5 @@ data class ChannelItemModel(
     val id:Int,
     val name: String,
     var lastMessage: MessageModel,
-    var unreadMessages: Int,
-    //val image: Painter//TODO( could add image to the channel)
+    var unreadMessages: Int
 )

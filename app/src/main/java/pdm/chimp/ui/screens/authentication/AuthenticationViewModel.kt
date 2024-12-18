@@ -7,9 +7,9 @@ import pdm.chimp.ChimpService
 import pdm.chimp.ui.screens.ChimpViewModel
 
 open class AuthenticationViewModel(
-    chimpService: ChimpService,
+    private val chimpService: ChimpService,
     //sessionManager: SessionManager
-): ChimpViewModel() {
+): ChimpViewModel(chimpService) {
 
     private var _state: AuthenticationState by mutableStateOf(AuthenticationState.IDLE)
     val state

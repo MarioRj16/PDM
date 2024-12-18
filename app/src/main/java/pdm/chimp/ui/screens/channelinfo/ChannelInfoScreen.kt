@@ -28,7 +28,6 @@ fun ChannelInfoScreen(
     currentUser: Member,
     channel: ChannelModel,
     members: List<Member>,
-    currentUserRole: String,
     onInviteMember: (String, String) -> Unit,
     onLeaveChannel: () -> Unit,
     onGoBack: () -> Unit
@@ -95,7 +94,7 @@ fun ChannelInfoScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Invite Member Button
-            if (currentUserRole == "owner" || currentUserRole == "member") {
+            if (currentUser.role == "owner" || currentUser.role == "member") {
                 Button(
                     onClick = { showInviteDialog = true },
                     modifier = Modifier.fillMaxWidth()
@@ -222,8 +221,7 @@ fun ChannelInfoScreenPreview() {
             Member(3, "User3", "viewer"),
             Member(3, "User3", "viewer"),
         ),
-        currentUserRole = "owner",
-        onInviteMember = { _, _ -> },
+        onInviteMember = { _, _-> },
         onLeaveChannel = { },
         onGoBack = { }
     )
