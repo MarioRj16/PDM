@@ -1,5 +1,8 @@
 package pdm.chimp.models.output
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ChannelInvitationOutputModel(
     val channelInvitationId: Int,
     val inviter: UserOutputModel,

@@ -1,5 +1,8 @@
 package pdm.chimp.models.output
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 class ChannelListOutputModel(
     val channels: List<ChannelOutputModel>,
     val pageSize: Int,
