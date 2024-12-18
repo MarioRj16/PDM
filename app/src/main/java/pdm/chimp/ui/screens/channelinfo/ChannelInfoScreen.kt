@@ -14,20 +14,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.MembershipOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.DialogInput
 import pdm.chimp.ui.screens.shared.components.ErrorPopup
 import pdm.chimp.ui.screens.shared.components.IconButton
 
-data class Member(val userId: Int, val username: String, val role: String)
-data class ChannelModel(val channelId: Int, val channelName: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelInfoScreen(
-    currentUser: Member,
-    channel: ChannelModel,
-    members: List<Member>,
+    currentUser: MembershipOutputModel,
+    channel: ChannelOutputModel,
+    members: MembershipListOutputModel,
     onInviteMember: (String, String) -> Unit,
     onLeaveChannel: () -> Unit,
     onGoBack: () -> Unit
@@ -71,11 +73,11 @@ fun ChannelInfoScreen(
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(members) { member ->
+                items(members.memberships) { member ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (member.userId == currentUser.userId) MaterialTheme.colorScheme.primary
+                            containerColor = if (member.user.userId == currentUser.user.userId) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.surface
                         )
                     ) {
@@ -84,7 +86,7 @@ fun ChannelInfoScreen(
                                 .padding(16.dp)
                                 .fillMaxWidth()
                         ) {
-                            Text(text = member.username, style = MaterialTheme.typography.titleMedium)
+                            Text(text = member.user.username, style = MaterialTheme.typography.titleMedium)
                             Text(text = "Role: ${member.role}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
@@ -209,18 +211,16 @@ fun DropdownMenu(
 @Composable
 fun ChannelInfoScreenPreview() {
     ChannelInfoScreen(
-        currentUser = Member(1, "User1", "owner"),
-        channel = ChannelModel(1, "Channel1"),
-        members = listOf(
-            Member(1, "User1", "owner"),
-            Member(2, "User2", "member"),
-            Member(3, "User3", "viewer"),
-            Member(3, "User3", "viewer"),
-            Member(3, "User3", "viewer"),
-            Member(3, "User3", "viewer"),
-            Member(3, "User3", "viewer"),
-            Member(3, "User3", "viewer"),
-        ),
+        currentUser = MembershipOutputModel(1, UserOutputModel(1, "User1"), 1,"owner",""),
+        channel = ChannelOutputModel(1, "Channel 1", UserOutputModel(1, "User1"), "", true, MembershipListOutputModel(listOf(), 0)),
+        members = MembershipListOutputModel(listOf(
+            MembershipOutputModel(1, UserOutputModel(1, "User1"), 1, "owner", ""),
+            MembershipOutputModel(2, UserOutputModel(2, "User2"), 1, "member", ""),
+            MembershipOutputModel(3, UserOutputModel(3, "User3"), 1, "viewer", ""),
+            MembershipOutputModel(4, UserOutputModel(4, "User4"), 1, "member", ""),
+
+
+        ), 4),
         onInviteMember = { _, _-> },
         onLeaveChannel = { },
         onGoBack = { }

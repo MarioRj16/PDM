@@ -6,13 +6,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
+import pdm.chimp.ChimpService
 import pdm.chimp.ui.screens.ChimpViewModel
 
 
 class HomeViewModel(
-   // chimpsService: ChimpService,
+    private val chimpService: ChimpService,
    // sessionManager: SessionManager
-) : ChimpViewModel() {
+) : ChimpViewModel(chimpService) {
 
     private var _loadingState by mutableStateOf(HomeLoadingState.NOT_LOADING)
     private var _state: HomeState by mutableStateOf(HomeState.IDLE)

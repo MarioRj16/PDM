@@ -22,7 +22,7 @@ fun InvitationsScreen(
     viewModel: InvitationsViewModel,
     onBackClick: () -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+
 
     ChimpScreen {
         Column(
@@ -54,7 +54,7 @@ fun InvitationsScreen(
                 textAlign = TextAlign.Center
             )
 
-            if (uiState.isLoading) {
+            if (uiState) {
                 CircularProgressIndicator(
                     modifier = Modifier.padding(top = 16.dp)
                 )

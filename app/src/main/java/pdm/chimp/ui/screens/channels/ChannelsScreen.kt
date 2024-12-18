@@ -20,13 +20,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
+import pdm.chimp.models.output.ChannelListOutputModel
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelsScreen(
-    channels: List<ChannelItemModel>,
+    channels: ChannelListOutputModel,
     onGoBack : () -> Unit,
     onGoToChannel : (Int) -> Unit
 
@@ -61,7 +65,7 @@ fun ChannelsScreen(
                     //.padding(16.dp),
                // verticalArrangement = Arrangement.spacedBy(8.dp) // Adds spacing between items
             ) {
-                items(channels) { channel ->
+                items(channels.channels) { channel ->
                     ChannelItemRow(channel, onGoToChannel)
                     Divider(color = Color.LightGray, thickness = 0.5.dp)
                 }
@@ -71,11 +75,11 @@ fun ChannelsScreen(
 }
 
 @Composable
-fun ChannelItemRow(channel: ChannelItemModel, onGoToChannel: (Int) -> Unit) {
+fun ChannelItemRow(channel: ChannelOutputModel, onGoToChannel: (Int) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onGoToChannel(channel.id) }
+            .clickable { onGoToChannel(channel.channelId) }
             .padding(8.dp)
     ) {
         Row(
@@ -100,19 +104,25 @@ fun ChannelItemRow(channel: ChannelItemModel, onGoToChannel: (Int) -> Unit) {
                 )
                 */
                 Text(
-                    text = channel.name,
+                    text = channel.channelName,
                     style = MaterialTheme.typography.titleLarge,
 
                 )
+                /*
                 Text(
                     text = channel.lastMessage.message,
                     style = MaterialTheme.typography.bodyMedium
                 )
+
+                 */
             }
+            /*
             Text(
                 text = channel.lastMessage.date,
                 style = MaterialTheme.typography.bodySmall
             )
+
+             */
         }
     }
 }
@@ -121,31 +131,29 @@ fun ChannelItemRow(channel: ChannelItemModel, onGoToChannel: (Int) -> Unit) {
 @Composable
 private fun ChannelsScreenPreview() {
     ChannelsScreen(
-        channels = createRandomChannelItemModels(),
+        channels = createRandomChannelListOutputModel(),
         onGoBack = {},
         onGoToChannel = {}
 
     )
 }
 
-fun createRandomChannelItemModel(): ChannelItemModel {
-    return ChannelItemModel(
-        id = 1,
-        name = "Channel ",
-        lastMessage = MessageModel(
-            message = "Last message",
-            author = UserModel(
-                id = 1,
-                name = "User",
-                email = "user@example.com"
-            ),
-            date = "12:00"
-        ),
-        unreadMessages = 1,
+fun createRandomChannelItemModel(): ChannelOutputModel {
+    return ChannelOutputModel(
+        channelId = 1,
+        channelName = "Channel ",
+        owner = UserOutputModel(1, "User 1"),
+        createdAt = "",
+        isPublic = true,
+        members = MembershipListOutputModel(listOf(),0)
     )
 }
 
-fun createRandomChannelItemModels(): List<ChannelItemModel> {
-    return List(10) { createRandomChannelItemModel() }
+fun createRandomChannelListOutputModel(): ChannelListOutputModel{
+    val list = mutableListOf<ChannelOutputModel>()
+    for (i in 1..10) {
+        list.add(createRandomChannelItemModel())
+    }
+    return ChannelListOutputModel(list,0,0,0,0,false,false,0,0)
 }
 

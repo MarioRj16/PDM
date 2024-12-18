@@ -28,18 +28,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import pdm.chimp.R
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.MessageListOutputModel
+import pdm.chimp.models.output.MessageOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpScreen
-import pdm.chimp.ui.screens.channels.ChannelItemModel
-import pdm.chimp.ui.screens.channels.MessageModel
-import pdm.chimp.ui.screens.channels.UserModel
 import pdm.chimp.ui.screens.shared.components.IconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MessagesScreen(
-    channel: ChannelItemModel, //change model
-    messages: List<MessageModel>,
-    user: UserModel,
+    channel: ChannelOutputModel,
+    messages: MessageListOutputModel,
+    user: UserOutputModel,
     onSendMessage: (String) -> Unit,
     onGoBack: () -> Unit,
     onGoSettings : (Int) -> Unit
@@ -51,14 +53,14 @@ fun MessagesScreen(
     val isNearBottom by remember {
         derivedStateOf {
             val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-            lastVisibleItemIndex != null && lastVisibleItemIndex >= messages.size - 2
+            lastVisibleItemIndex != null && lastVisibleItemIndex >= messages.messages.size - 2
         }
     }
 
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.messages.size) {
         if (isNearBottom) {
             coroutineScope.launch {
-                listState.animateScrollToItem(messages.size - 1)
+                listState.animateScrollToItem(messages.messages.size - 1)
             }
         }
     }
@@ -79,7 +81,7 @@ fun MessagesScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { onGoSettings(channel.id) },
+                        onClick = { onGoSettings(channel.channelId) },
                         painter = painterResource(id = R.drawable.icon_settings),
                         contentDescription = "Settings",
                         modifier = Modifier.size(36.dp),
@@ -103,7 +105,7 @@ fun MessagesScreen(
                         .padding(bottom = 60.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(messages) { message ->
+                    items(messages.messages) { message ->
                         MessageItem(message = message, user = user)
                     }
                 }
@@ -141,10 +143,10 @@ fun MessagesScreen(
 
 @Composable
 fun MessageItem(
-    message: MessageModel,
-    user: UserModel
+    message: MessageOutputModel,
+    user: UserOutputModel
 ) {
-    val isFromCurrentUser = message.isFromMe(user)
+    val isFromCurrentUser = message.senderInfo.username == user.username
     val backgroundColor = if (isFromCurrentUser) Color(0xFFA5D6A7) else Color(0xFF90CAF9)
     val textColor = Color.White
 
@@ -156,7 +158,7 @@ fun MessageItem(
     ) {
         if (!isFromCurrentUser) {
             Text(
-                text = "${message.author.name} • ${message.date}",
+                text = "${message.senderInfo.username} • ${message.createdAt}",
                 fontSize = 12.sp,
                 color = Color.Gray,
                 textAlign = TextAlign.Start,
@@ -178,7 +180,7 @@ fun MessageItem(
                 .padding(16.dp)
         ) {
             Text(
-                text = message.message,
+                text = message.content,
                 color = textColor
             )
         }
@@ -188,40 +190,49 @@ fun MessageItem(
 @Preview
 @Composable
 fun MessagesScreenPreview() {
-    val user = UserModel(1, "User 1", "a@gmail.com")
+    val user = UserOutputModel(1, "User 1")
     var messages by remember { mutableStateOf(createRandomMessageModels(user)) }
+    var id = messages.messages.size
     MessagesScreen(
-        channel = ChannelItemModel(1, "Channel 1", messages.last(), messages.size),
+        channel = ChannelOutputModel(1, "Channel 1",user, "",true, MembershipListOutputModel(listOf(),0)),
         messages = messages,
         user = user,
-        onSendMessage = { message -> messages = messages + createMessage(message, user) },
+        onSendMessage = { message ->
+            messages = MessageListOutputModel(messages.messages + createMessage(++id,message, user), id)
+                        },
         onGoBack = {},
         onGoSettings = {}
     )
 }
 
-private fun createRandomMessageModels(user: UserModel): List<MessageModel> {
-    val otherUser = UserModel(2, "arlsi", "y@example.com")
-    return listOf(
-        createMessage("Hi!", otherUser),
-        createMessage("Hello", user),
-        createMessage("How are you?", otherUser),
-        createMessage("I'm good, thanks!", user),
-        createMessage("What are you doing?", otherUser),
-        createMessage("Just chilling", user),
-        createMessage("What about you?", user),
-        createMessage("I'm working, like usual", otherUser),
-        createMessage("Wait, since when don't I remember who I am?", otherUser),
-        createMessage("My only memories are we chatting since the dawn of time.", otherUser),
-        createMessage("Wait, it's all just messages?!", otherUser),
-        createMessage("Always has been.", user),
-    )
+private fun createRandomMessageModels(user: UserOutputModel): MessageListOutputModel {
+    val otherUser = UserOutputModel(2, "arlsi")
+    var id = 1
+    return MessageListOutputModel(
+        listOf(
+        createMessage(id++,"Hi!", otherUser),
+        createMessage(id++,"Hello", user),
+        createMessage(id++,"How are you?", otherUser),
+        createMessage(id++,"I'm good, thanks!", user),
+        createMessage(id++,"What are you doing?", otherUser),
+        createMessage(id++,"Just chilling", user),
+        createMessage(id++,"What about you?", user),
+        createMessage(id++,"I'm working, like usual", otherUser),
+        createMessage(id++,"Wait, since when don't I remember who I am?", otherUser),
+        createMessage(id++,"My only memories are we chatting since the dawn of time.", otherUser),
+        createMessage(id++,"Wait, it's all just messages?!", otherUser),
+        createMessage(id,"Always has been.", user),
+    ),
+        id)
+
 }
 
-private fun createMessage(text: String, user: UserModel): MessageModel {
-    return MessageModel(
-        message = text,
-        author = user,
-        date = "Now"
+private fun createMessage(id:Int,text: String, user: UserOutputModel): MessageOutputModel {
+    return MessageOutputModel(
+        messageId = id,
+        channelId = 1,
+        content = text,
+        senderInfo = user,
+        createdAt = "Now"
     )
 }

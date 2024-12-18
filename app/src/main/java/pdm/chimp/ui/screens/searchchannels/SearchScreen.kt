@@ -13,6 +13,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
+import pdm.chimp.models.output.ChannelListOutputModel
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.shared.components.PaginationFooter
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
@@ -20,7 +24,7 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchChannels: (String, Int, Int) -> ChannelSearchResult,
+    searchChannels: (String, Int, Int) -> ChannelListOutputModel,
     joinChannel: (Int) -> Unit,
     navigateToChannel: (Int) -> Unit,
     currentUserId: Int,
@@ -32,7 +36,7 @@ fun SearchScreen(
     var totalPages by remember { mutableStateOf(0) }
     var hasPrevious by remember { mutableStateOf(false) }
     var hasNext by remember { mutableStateOf(false) }
-    var publicChannels by remember { mutableStateOf(listOf<Channel>()) }
+    var publicChannels by remember { mutableStateOf(listOf<ChannelOutputModel>()) }
     var loading by remember { mutableStateOf(false) }
 
     LaunchedEffect(searchTerm, page) {
@@ -142,7 +146,7 @@ fun SearchScreen(
 
 @Composable
 fun ChannelListItem(
-    channel: Channel,
+    channel: ChannelOutputModel,
     currentUserId: Int,
     onJoin: (Int) -> Unit,
     onGoToChannel: (Int) -> Unit
@@ -158,7 +162,7 @@ fun ChannelListItem(
             modifier = Modifier.weight(1f).padding(8.dp)
         ) {
             Text(
-                text = channel.name,
+                text = channel.channelName,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -167,16 +171,16 @@ fun ChannelListItem(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }
-        if (channel.members.any { it.userId == currentUserId }) {
+        if (channel.members.memberships.any { it.user.userId == currentUserId }) {
             Button(
-                onClick = { onGoToChannel(channel.id) },
+                onClick = { onGoToChannel(channel.channelId) },
                 colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.primary)
             ) {
                 Text("Go")
             }
         } else {
             Button(
-                onClick = { onJoin(channel.id) },
+                onClick = { onJoin(channel.channelId) },
                 colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary)
             ) {
                 Text("Join")
@@ -185,25 +189,6 @@ fun ChannelListItem(
     }
 }
 
-// Models
-data class Channel(
-    val id: Int,
-    val name: String,
-    val owner: User,
-    val members: List<User>
-)
-
-data class User(
-    val userId: Int,
-    val username: String
-)
-
-data class ChannelSearchResult(
-    val channels: List<Channel>,
-    val totalPages: Int,
-    val hasPrevious: Boolean,
-    val hasNext: Boolean
-)
 
 @Preview
 @Composable
@@ -212,11 +197,16 @@ fun SearchScreenPreview() {
     val channels = createMultipleChannels(20)
     SearchScreen(
         searchChannels = { _, _, _ ->
-            ChannelSearchResult(
+            ChannelListOutputModel(
                 channels = channels,
                 totalPages = 1,
+                page = 1,
+                pageSize = 20,
                 hasPrevious = false,
-                hasNext = false
+                hasNext = false,
+                totalSize = 20,
+                nextPage = null,
+                previousPage = null
             )
         },
         joinChannel = {},
@@ -226,11 +216,13 @@ fun SearchScreenPreview() {
     )
 }
 
-fun createMultipleChannels(number: Int):List<Channel>{
+fun createMultipleChannels(number: Int):List<ChannelOutputModel>{
 
-    val channels = mutableListOf<Channel>()
+    val channels = mutableListOf<ChannelOutputModel>()
     for (i in 1..number){
-        channels.add(Channel(i, "Channel $i", User(i, "Owner $i"), listOf(User(i, "Owner $i"))))
+        channels.add(ChannelOutputModel(i, "Channel $i", UserOutputModel(i, "Owner $i"), "",true,
+            MembershipListOutputModel(listOf(),0)
+        ))
     }
     return channels
 }

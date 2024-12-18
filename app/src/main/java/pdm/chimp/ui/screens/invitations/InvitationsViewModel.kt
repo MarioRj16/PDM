@@ -4,77 +4,84 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import pdm.chimp.ChimpService
+import pdm.chimp.models.output.ChannelInvitationOutputModel
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.MembershipOutputModel
+import pdm.chimp.models.output.UserOutputModel
+import pdm.chimp.ui.screens.ChimpViewModel
 
-class InvitationsViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(InvitationsUiState())
-    val uiState: StateFlow<InvitationsUiState> = _uiState
+class InvitationsViewModel (
+    private val chimpService: ChimpService,
 
+): ChimpViewModel(chimpService) {
+    private val _uiState = MutableStateFlow(InvitationsState.LOADING)
+    val uiState: StateFlow<InvitationsState> = _uiState
+
+    private val _invitations = MutableStateFlow(emptyList<ChannelInvitationOutputModel>())
     init {
         loadInvitations()
     }
 
     fun loadInvitations(page: Int = 1) {
-        _uiState.update { it.copy(isLoading = true) }
+        _uiState.update { InvitationsState.LOADING }
         // Simulate API call
         // Replace with your repository logic
         val mockInvitations = listOf(
-            ChannelInvitation(1, "Channel 1", "Admin", "User1", "2024-12-01"),
-            ChannelInvitation(2, "Channel 2", "Member", "User2", "2024-12-02"),
-            ChannelInvitation(3, "Channel 3", "Admin", "User3", "2024-12-03"),
-            ChannelInvitation(4, "Channel 4", "Member", "User4", "2024-12-04"),
-            ChannelInvitation(5, "Channel 5", "Admin", "User5", "2024-12-05"),
-            ChannelInvitation(6, "Channel 6", "Member", "User6", "2024-12-06"),
-            ChannelInvitation(7, "Channel 7", "Admin", "User7", "2024-12-07"),
-            ChannelInvitation(8, "Channel 8", "Member", "User8", "2024-12-08"),
-            ChannelInvitation(9, "Channel 9", "Admin", "User9", "2024-12-09"),
-            ChannelInvitation(10, "Channel 10", "Member", "User10", "2024-12-10")
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
+            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
+                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
+            ),
+                "Member", "2024-12-01"),
         )
-        _uiState.update {
-            it.copy(
-                isLoading = false,
-                invitations = mockInvitations,
-                hasPrevious = true,
-                hasNext = true,
-                currentPage = page
-            )
-        }
+        _invitations.update { mockInvitations }
+        _uiState.update {InvitationsState.SUCCESS}
     }
 
     fun acceptInvitation(channelId: Int) {
-        // Handle accept logic
-        _uiState.update {
-            it.copy(invitations = it.invitations.filter { invite -> invite.channelId != channelId })
-        }
+        //TODO()
     }
 
     fun declineInvitation(channelId: Int) {
-        // Handle decline logic
-        _uiState.update {
-            it.copy(invitations = it.invitations.filter { invite -> invite.channelId != channelId })
-        }
+        //TODO()
     }
 
     fun loadPreviousPage() {
-        loadInvitations(uiState.value.currentPage - 1)
+        //loadInvitations(uiState.value.currentPage - 1)
     }
 
     fun loadNextPage() {
-        loadInvitations(uiState.value.currentPage + 1)
+        //loadInvitations(uiState.value.currentPage + 1)
     }
+
+    enum class InvitationsState {
+        LOADING,
+        EMPTY,
+        SUCCESS
+    }
+
 }
-
-data class InvitationsUiState(
-    val isLoading: Boolean = false,
-    val invitations: List<ChannelInvitation> = emptyList(),
-    val hasPrevious: Boolean = false,
-    val hasNext: Boolean = false,
-    val currentPage: Int = 1
-)
-
-data class ChannelInvitation(
-    val channelId: Int,
-    val channelName: String,
-    val role: String,
-    val inviterName: String,
-    val invitedDate: String
-)
