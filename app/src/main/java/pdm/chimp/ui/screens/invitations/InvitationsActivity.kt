@@ -1,19 +1,21 @@
 package pdm.chimp.ui.screens.invitations
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import pdm.chimp.ui.screens.ChimpsActivity
 
 class InvitationsActivity():ChimpsActivity() {
 
-    private val viewModel by getViewModel { ::InvitationsViewModel }
+    private val viewModel by getViewModel ( ::InvitationsViewModel )
 
+    @SuppressLint("StateFlowValueCalledInComposition")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent{
             InvitationsScreen(
-                invitations = viewModel.invitations,
+                invitations = viewModel.invitations!!,
                 onBackClick = {
                     finish()
                 },
@@ -21,9 +23,9 @@ class InvitationsActivity():ChimpsActivity() {
                     viewModel.acceptInvitation(id)
                 },
                 declineInvite = { id ->
-                    viewModel.rejectInvitation(id)
+                    viewModel.declineInvitation(id)
                 },
-                uiState = viewModel.uiState,
+                uiState = viewModel.uiState.value,
                 loadPreviousPage = {
                     viewModel.loadPreviousPage()
                 },

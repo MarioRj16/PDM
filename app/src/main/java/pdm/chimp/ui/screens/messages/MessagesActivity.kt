@@ -29,6 +29,7 @@ class MessagesActivity:ChimpsActivity() {
                 onGoSettings = {
                     val intent = Intent(this, ChannelInfoActivity::class.java).apply {
                         putExtra("channel", channel)
+
                     }
                     startActivity(intent)
                 },

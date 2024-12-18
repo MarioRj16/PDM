@@ -1,7 +1,7 @@
 package pdm.chimp
 
 import android.app.Application
-
+/*
 class ChimpApplication: Application(), DependenciesContainer {
 
    // override val sessionManager: SessionManager
@@ -22,3 +22,5 @@ class ChimpApplication: Application(), DependenciesContainer {
         const val TAG = "ChimpApplication"
     }
 }
+
+ */

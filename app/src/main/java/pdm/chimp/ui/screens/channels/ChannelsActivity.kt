@@ -15,7 +15,7 @@ class ChannelsActivity:ChimpsActivity() {
 
         setContent{
             ChannelsScreen(
-                channels = viewModel.channels,
+                channels = viewModel.channels!!,
                 onGoBack = {
                     finish()
                 },

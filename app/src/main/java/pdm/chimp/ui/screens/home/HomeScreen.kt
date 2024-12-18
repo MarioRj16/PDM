@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,13 +40,14 @@ private const val LOGO_MAX_HEIGHT_FACTOR = 0.5f
 private const val BUTTON_MAX_WIDTH_FACTOR = 0.5f
 
 private const val WELCOME_TEXT_PADDING = 14
+
 @Composable
 fun HomeScreen(
     loggedIn: Boolean,
     username: String,
     onSearchChannelsClick: () -> Unit,
     onFetchChannelsClick: () -> Unit,
-    onCreateChannel: () -> Unit,
+    onCreateChannel: (String, Boolean) -> Unit,
     onFetchInvitationsClick: () -> Unit,
     onInviteUserClick: () -> String,
     onLoginClick: () -> Unit,
@@ -55,6 +57,7 @@ fun HomeScreen(
     loadingState: HomeViewModel.HomeLoadingState
 ) {
     var showInviteDialog by remember { mutableStateOf(false) }
+    var showCreateChannelDialog by remember { mutableStateOf(false) }
     var inviteLink by remember { mutableStateOf("") }
 
     ChimpScreen {
@@ -129,7 +132,7 @@ fun HomeScreen(
                 )
 
                 IconButton(
-                    onClick = onCreateChannel,
+                    onClick = { showCreateChannelDialog = true },
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
                     painter = painterResource(R.drawable.icon_plus),
                     contentDescription = stringResource(R.string.home_createChannelButton_text),
@@ -196,7 +199,65 @@ fun HomeScreen(
         if (showInviteDialog) {
             InviteDialog(inviteLink = inviteLink, onDismiss = { showInviteDialog = false })
         }
+
+        if (showCreateChannelDialog) {
+            CreateChannelDialog(onDismiss = { showCreateChannelDialog = false }) { name, isPublic ->
+                onCreateChannel(name, isPublic)
+                showCreateChannelDialog = false
+            }
+        }
     }
+}
+
+@Composable
+fun CreateChannelDialog(onDismiss: () -> Unit, onCreate: (String, Boolean) -> Unit) {
+    var channelName by remember { mutableStateOf("") }
+    var isPublic by remember { mutableStateOf(true) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = "Create Channel")
+        },
+        text = {
+            Column {
+                Text("Enter Channel Name:")
+                androidx.compose.material3.TextField(
+                    value = channelName,
+                    onValueChange = { channelName = it },
+                    placeholder = { Text("Channel Name") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 16.dp)
+                ) {
+                    Text("Public")
+                    RadioButton(
+                        selected = isPublic,
+                        onClick = { isPublic = true }
+                    )
+
+                    Text("Private")
+                    RadioButton(
+                        selected = !isPublic,
+                        onClick = { isPublic = false }
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onCreate(channelName, isPublic) }) {
+                Text("Create")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 @Composable
@@ -237,7 +298,7 @@ private fun HomeScreenPreview() {
         username = "",
         onSearchChannelsClick = {},
         onFetchChannelsClick = {},
-        onCreateChannel = {},
+        onCreateChannel = { _, _ -> },
         onFetchInvitationsClick = {},
         onInviteUserClick = { "" },
         onLoginClick = {},
@@ -256,7 +317,7 @@ private fun UserHomeScreenPreview() {
         username = "John Doe",
         onSearchChannelsClick = {},
         onFetchChannelsClick = {},
-        onCreateChannel = {},
+        onCreateChannel = { _, _ -> },
         onFetchInvitationsClick = {},
         onInviteUserClick = { "MOCK" },
         onLoginClick = {},

@@ -3,22 +3,21 @@ package pdm.chimp.ui.screens.channelinfo
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import pdm.chimp.ChimpService
+import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.MembershipOutputModel
 import pdm.chimp.ui.screens.ChimpsActivity
 
 class ChannelInfoActivity():ChimpsActivity() {
 
     private val viewModel by getViewModel (::ChannelInfoViewModel)
 
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val channelId = intent.getIntExtra("channel_id", -1)
-        val channelName = intent.getStringExtra("channel_name")
-        val channelOwner = intent.getStringExtra("channel_owner")
-        val userRole = intent.getStringExtra("user_role")
-
+        val currentUser = intent.getParcelableExtra<MembershipOutputModel>("current_user")!!
+        val channel = intent.getParcelableExtra<ChannelOutputModel>("channel")!!
+        val members = intent.getParcelableExtra<MembershipListOutputModel>("members")!!
         /*
         import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
@@ -43,6 +42,12 @@ val channel = intent.getParcelableExtra<Channel>("channel")
 viewModel.loadChannelData(channel)
 
          */
+
+        //MembershipOutputModel
+        //ChannelOutputModel
+        //MembershipListOutputModel
+
+
         //TODO(get away to get full objects with this)
         setContent{
             ChannelInfoScreen(
@@ -55,10 +60,9 @@ viewModel.loadChannelData(channel)
                 onLeaveChannel = {
                     viewModel.leaveChannel()
                 },
-
-                currentUser = viewModel.currentUser,
-                channel = viewModel.channel,
-                members = viewModel.members,
+                currentUser = currentUser,
+                channel = channel,
+                members = members,
 
             )
 

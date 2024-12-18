@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.update
 import pdm.chimp.ChimpService
 import pdm.chimp.models.output.ChannelInvitationOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.InvitationsListOutputModel
+import pdm.chimp.models.output.ListInvitationsOutputModel
 import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MembershipOutputModel
 import pdm.chimp.models.output.UserOutputModel
@@ -19,7 +21,8 @@ open class InvitationsViewModel (
     private val _uiState = MutableStateFlow(InvitationsState.LOADING)
     val uiState: StateFlow<InvitationsState> = _uiState
 
-    private val _invitations = MutableStateFlow(emptyList<ChannelInvitationOutputModel>())
+    private val _invitations = MutableStateFlow<InvitationsListOutputModel?>(null)
+    val invitations get() = _invitations.value
     init {
         loadInvitations()
     }
@@ -58,7 +61,19 @@ open class InvitationsViewModel (
             ),
                 "Member", "2024-12-01"),
         )
-        _invitations.update { mockInvitations }
+
+        val mockInvitationsOutputModel=InvitationsListOutputModel(
+            mockInvitations,
+            mockInvitations.size,
+            0,
+            0,
+            0,
+            false,
+            false,
+            null,
+            null,
+            )
+        _invitations.update { mockInvitationsOutputModel }
         _uiState.update {InvitationsState.SUCCESS}
     }
 

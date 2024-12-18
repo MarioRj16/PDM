@@ -11,14 +11,14 @@ open class SearchViewModel (
     private val chimpService: ChimpService,
 
 ):ChimpViewModel(chimpService) {
-    //TODO()
 
     private var _searchState by mutableStateOf(SearchState.IDLE)
-
 
     fun searchChannels(name:String,page:Int,pagesize:Int):ChannelListOutputModel{
         _searchState = SearchState.LOADING
         //TODO()
+
+        return ChannelListOutputModel(listOf(),1,1,1,1,true,true,1,1)
     }
 
     enum class SearchState {

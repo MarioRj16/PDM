@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pdm.chimp.ChimpService
 import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
+import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
 
 open class MessagesViewModel(
@@ -21,8 +23,12 @@ open class MessagesViewModel(
         return _messages!!
     }
 
-    fun getChannel(channelId:Int){//:ChannelOutputModel{
+    fun getChannel(channelId:Int):ChannelOutputModel{
         //TODO()
+
+        return ChannelOutputModel(1,"channel", UserOutputModel(1,""),"2024-12-01",true,
+            MembershipListOutputModel(listOf(), 1)
+        )
     }
 
     //TODO(LISTEN TO ADD TO THE MESSAGES)
