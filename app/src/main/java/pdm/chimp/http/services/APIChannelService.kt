@@ -14,7 +14,7 @@ import pdm.chimp.models.output.InvitationsListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
 
 class APIChannelService(private val apiConnection: ApiConnection): ChannelService {
-    private val apiBaseUrl = "api/channels"
+    private val apiBaseUrl = "api/channel"
 
     override suspend fun createChannel(
         channelName: String,
@@ -48,7 +48,7 @@ class APIChannelService(private val apiConnection: ApiConnection): ChannelServic
     ): ChannelListOutputModel {
         return apiConnection.callApi<Unit, ChannelListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/joined?page=$page&pageSize=$pageSize",
+            url = "$apiBaseUrl?page=$page&pageSize=$pageSize",
             token = token
         )
     }

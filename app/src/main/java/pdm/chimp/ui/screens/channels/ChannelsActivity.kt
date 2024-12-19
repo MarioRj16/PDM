@@ -13,22 +13,44 @@ class ChannelsActivity:ChimpsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-
+        // Trigger channel loading
         viewModel.loadChannels()
-        setContent{
-            ChannelsScreen(
-                channels = viewModel.channels!!,
-                onGoBack = {
-                    finish()
-                },
-                onGoToChannel = { id ->
-                    val intent = Intent(this, MessagesActivity::class.java).apply {
-                        putExtra("channel_id", id)
-                    }
-                    startActivity(intent)
+
+        setContent {
+            // Observe the state and channels
+            val state = viewModel.state
+            val channels = viewModel.channels
+
+            when (state) {
+                ChannelsViewModel.ChannelsState.LOADING -> {
+                    LoadingView()
                 }
-            )
+                ChannelsViewModel.ChannelsState.SUCCESS -> {
+                    if (channels != null) {
+                        ChannelsScreen(
+                            channels = channels,
+                            onGoBack = { finish() },
+                            onGoToChannel = { id ->
+                                val intent = Intent(this, MessagesActivity::class.java).apply {
+                                    putExtra("channel_id", id)
+                                }
+                                startActivity(intent)
+                            }
+                        )
+                    }
+                }
+                ChannelsViewModel.ChannelsState.ERROR -> {
+                    ErrorView(
+                        message = "Failed to load channels.",
+                        onRetry = { viewModel.loadChannels() }
+                    )
+                }
+                else -> {
+                    IdleView() // Show an idle state view if needed
+                }
+            }
         }
     }
+
 
 }
