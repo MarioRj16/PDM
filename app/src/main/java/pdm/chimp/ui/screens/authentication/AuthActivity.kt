@@ -13,11 +13,12 @@ import pdm.chimp.DependenciesContainer
 import pdm.chimp.domain.AuthState
 import pdm.chimp.domain.IOState
 import pdm.chimp.domain.UserInfo
+import pdm.chimp.ui.screens.ChimpsActivity
 import pdm.chimp.ui.screens.home.HomeActivity
 import pdm.chimp.ui.screens.home.HomeActivity.Companion.createIntent
 import pdm.chimp.ui.screens.shared.components.ErrorPopup
 
-class AuthActivity: ComponentActivity(){
+class AuthActivity: ChimpsActivity(){
 
     companion object {
         /**
@@ -30,13 +31,16 @@ class AuthActivity: ComponentActivity(){
         }
     }
 
-    private val dependencies by lazy { application as DependenciesContainer }
+   // private val dependencies by lazy { application as DependenciesContainer }
+    /*
     private val viewModel by viewModels<AuthenticationViewModel> {
         AuthenticationViewModel.factory(
             dependencies.chimpService,
             dependencies.userInfoRepository,
         )
     }
+     */
+    private val viewModel by getViewModel(::AuthenticationViewModel)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,11 +48,14 @@ class AuthActivity: ComponentActivity(){
         lifecycleScope.launch {
             viewModel.ioState.collect { ioState ->
                 if (ioState is IOState.Saved && ioState.value.isSuccess) {
+                    android.util.Log.d("AQUI", "REDIRECTING TO HOME : ${ioState.value.getOrNull()}")
+
                     HomeActivity.navigateTo(this@AuthActivity, ioState.value.getOrNull()!!)
                     finish()
                 }
             }
         }
+
 
         setContent {
             val ioState by viewModel.ioState.collectAsState(initial = AuthState.LoginMode())

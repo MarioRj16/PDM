@@ -4,12 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pdm.chimp.ChimpService
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.ui.screens.ChimpViewModel
 
 class ChannelInfoViewModel(
         //private val sessionManager: SessionManager,
     private val chimpService: ChimpService,
-): ChimpViewModel(chimpService) {
+    private val preferences: PreferencesRepository
+
+): ChimpViewModel(preferences,chimpService) {
 
     private var _state: ChannelInfoState by mutableStateOf(ChannelInfoState.IDLE)
 

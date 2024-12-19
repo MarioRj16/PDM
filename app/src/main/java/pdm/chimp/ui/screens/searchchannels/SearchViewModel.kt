@@ -4,13 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pdm.chimp.ChimpService
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
 
 open class SearchViewModel (
     private val chimpService: ChimpService,
+    private val preferences: PreferencesRepository
 
-):ChimpViewModel(chimpService) {
+):ChimpViewModel(preferences,chimpService) {
 
     private var _searchState by mutableStateOf(SearchState.IDLE)
 

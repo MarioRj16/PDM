@@ -18,7 +18,7 @@ interface UserService {
         username: String,
         password: String,
         invitationCode: String
-    ): UserOutputModel
+    ): Int
 
     suspend fun invite(
         token: String

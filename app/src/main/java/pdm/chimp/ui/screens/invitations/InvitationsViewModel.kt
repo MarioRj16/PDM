@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import pdm.chimp.ChimpService
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelInvitationOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.InvitationsListOutputModel
@@ -16,8 +17,9 @@ import pdm.chimp.ui.screens.ChimpViewModel
 
 open class InvitationsViewModel (
     private val chimpService: ChimpService,
+    private val preferences: PreferencesRepository
 
-): ChimpViewModel(chimpService) {
+): ChimpViewModel(preferences,chimpService) {
     private val _uiState = MutableStateFlow(InvitationsState.LOADING)
     val uiState: StateFlow<InvitationsState> = _uiState
 

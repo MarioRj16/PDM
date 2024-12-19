@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="pdm.chimp">
 
+
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:name=".ChimpApplication"
         android:allowBackup="true"
@@ -26,8 +28,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.screens.authentication.login.LoginActivity" />
-        <activity android:name=".ui.screens.authentication.register.RegisterActivity" />
+        <activity android:name=".ui.screens.authentication.AuthActivity" />
         <activity android:name=".ui.screens.about.AboutActivity"/>
         <activity android:name=".ui.screens.channelinfo.ChannelInfoActivity"/>
         <activity android:name=".ui.screens.channels.ChannelsActivity"/>

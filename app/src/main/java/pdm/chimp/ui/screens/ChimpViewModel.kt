@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.UserOutputModel
 
 
@@ -25,7 +26,7 @@ sealed interface ViewModelOperationState {
 
 
 open class ChimpViewModel(
-    //private val sessionManager: SessionManager,
+    private val preferences: PreferencesRepository,
     private val chimpService: ChimpService
 ): ViewModel() {
 

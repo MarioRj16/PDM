@@ -11,10 +11,11 @@ import pdm.chimp.domain.UserInfo
 import pdm.chimp.ui.screens.ChimpsActivity
 import pdm.chimp.ui.screens.about.AboutActivity
 import pdm.chimp.ui.screens.authentication.AuthActivity
+import pdm.chimp.ui.screens.channels.ChannelsActivity
 import pdm.chimp.ui.screens.invitations.InvitationsActivity
 import pdm.chimp.ui.screens.searchchannels.SearchActivity
 
-class HomeActivity: ComponentActivity(){
+class HomeActivity: ChimpsActivity(){
 
     companion object {
         /**
@@ -36,7 +37,7 @@ class HomeActivity: ComponentActivity(){
             return intent
         }
     }
-
+/*
     private val dependencies by lazy { application as DependenciesContainer }
     private val viewModel by viewModels<HomeViewModel> {
         HomeViewModel.factory(
@@ -44,6 +45,9 @@ class HomeActivity: ComponentActivity(){
             dependencies.userInfoRepository,
         )
     }
+
+ */
+    private val viewModel by getViewModel(::HomeViewModel)
 
 
     override fun onCreate(savedInstanceState: Bundle?){
@@ -53,7 +57,7 @@ class HomeActivity: ComponentActivity(){
             //viewModel.events.collect{}
         }
 
- */
+ */     viewModel.loadHome()
         setContent{
             HomeScreen(
                 loggedIn = viewModel.isLoggedIn,
@@ -63,12 +67,12 @@ class HomeActivity: ComponentActivity(){
                     startActivity(intent)
                 },
                 onFetchChannelsClick = {
-                    val intent = Intent(this, SearchActivity::class.java)
+                    val intent = Intent(this, ChannelsActivity::class.java)
                     startActivity(intent)
                 },
                 onCreateChannel = { name, isPublic ->
-
                     //TODO()
+                    ""
                 },
                 onFetchInvitationsClick = {
                     val intent = Intent(this, InvitationsActivity::class.java)
@@ -87,13 +91,13 @@ class HomeActivity: ComponentActivity(){
                     startActivity(intent)
                 },
                 onLogoutClick = {
-                    //TODO(LOGOUT)
-                    //RELOAD HOME MAYBE
-                },
+                    viewModel.logout()
+                },/*
                 onRegisterClick = {
                     val intent = Intent(this, AuthActivity::class.java)
                     startActivity(intent)
                 },
+                */
                 loadingState = viewModel.loadingState
 
 

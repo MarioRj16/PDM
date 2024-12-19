@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import pdm.chimp.ChimpService
 import pdm.chimp.DependenciesContainer
+import pdm.chimp.domain.PreferencesRepository
 
 open class ChimpsActivity: ComponentActivity() {
 
@@ -18,12 +19,13 @@ open class ChimpsActivity: ComponentActivity() {
     protected inline fun <reified T : ChimpViewModel> getViewModel(
         crossinline constructor: (
             chimpService: ChimpService,
-           // sessionManager: SessionManager
+            preferences: PreferencesRepository
+
         ) -> T
     ) = viewModelInit {
         constructor(
             dependenciesContainer.chimpService,
-          //  dependenciesContainer.sessionManager
+            dependenciesContainer.userInfoRepository
         )
     }
 

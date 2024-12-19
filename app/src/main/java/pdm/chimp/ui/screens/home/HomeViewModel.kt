@@ -15,7 +15,7 @@ import pdm.chimp.ui.screens.ChimpViewModel
 class HomeViewModel(
     private val chimpService: ChimpService,
     private val preferences: PreferencesRepository,
-) : ChimpViewModel(chimpService) {
+) : ChimpViewModel(preferences, chimpService) {
 
     companion object {
         fun factory(
@@ -29,6 +29,8 @@ class HomeViewModel(
     private var _loadingState by mutableStateOf(HomeLoadingState.NOT_LOADING)
     private var _state: HomeState by mutableStateOf(HomeState.IDLE)
     private var _isLoggedIn: Boolean by mutableStateOf(false)
+    private var _username: String by mutableStateOf("")
+    private var _userId: Int by mutableStateOf(0)
 
     val loadingState: HomeLoadingState
         get() = _loadingState
@@ -40,24 +42,37 @@ class HomeViewModel(
         get() = _isLoggedIn
 
     val username
-        get() = ""//TODO()
+        get() = _username
 
 
     fun loadHome(){
         _state =HomeState.LOADING_HOME
 
-        //TODO( NEED LOGIC TO LOAD HOME
         viewModelScope.launch {
-//add logic
+            preferences.getUserInfo()?.let {
+                _isLoggedIn = true
+                _state = HomeState.LOADING_USER_HOME
+                val userInfo = chimpService.userService.home(preferences.getUserInfo()?.token!!)
+                _username = userInfo.username
+                _userId = userInfo.userId
+            }
+
+
+
+
             _state = HomeState.HOME_LOADED
         }
 
     }
 
-
-    fun login(){
-
-
+    fun logout(){
+        viewModelScope.launch {
+            _isLoggedIn = false
+            _username = ""
+            _userId = 0
+            preferences.clearUserInfo()
+            loadHome()
+        }
     }
 
 

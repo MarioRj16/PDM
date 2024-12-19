@@ -13,6 +13,8 @@ class ChannelsActivity:ChimpsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+
+        viewModel.loadChannels()
         setContent{
             ChannelsScreen(
                 channels = viewModel.channels!!,

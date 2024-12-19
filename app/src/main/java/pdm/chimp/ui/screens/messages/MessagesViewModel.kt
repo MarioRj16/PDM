@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pdm.chimp.ChimpService
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
@@ -12,7 +13,8 @@ import pdm.chimp.ui.screens.ChimpViewModel
 
 open class MessagesViewModel(
     private val chimpService:ChimpService,
-):ChimpViewModel(chimpService) {
+    private val preferences: PreferencesRepository
+):ChimpViewModel(preferences,chimpService) {
     private var _messagesState by mutableStateOf(MessagesState.IDLE)
 
     private var _messages: MessageListOutputModel? by mutableStateOf(null)

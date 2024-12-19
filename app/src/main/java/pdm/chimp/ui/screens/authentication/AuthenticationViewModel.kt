@@ -25,7 +25,7 @@ import pdm.chimp.ui.screens.ChimpViewModel
 open class AuthenticationViewModel(
     private val chimpService: ChimpService,
     private val preferences: PreferencesRepository,
-): ViewModel() {
+): ChimpViewModel(preferences,chimpService) {
 
     companion object{
         fun factory(
@@ -47,6 +47,7 @@ open class AuthenticationViewModel(
             chimpService.userService.login(username, password)
         }
             .onSuccess { userInfo ->
+                android.util.Log.d("AuthenticationViewModel", "Login success: $userInfo")
                 _ioStateFlow.value = loadSuccess(userInfo)
                 updateUserInfo()
             }
@@ -77,12 +78,14 @@ open class AuthenticationViewModel(
     private suspend fun updateUserInfo() {
         require(_ioStateFlow.value !is IOState.Saved) { "The current state is not saved" }
         val userInfo = _ioStateFlow.value.getOrNull() ?: throw IllegalArgumentException("The current state is not saved")
+        android.util.Log.d("AuthenticationViewModel", "Updating user info: $userInfo")
         _ioStateFlow.value = saving()
-        val result = kotlin.runCatching {
+        val result = runCatching {
             preferences.setUserInfo(userInfo)
             userInfo
         }
         _ioStateFlow.value = saved(result)
+        android.util.Log.d("AuthenticationViewModel", "Saved user info: $userInfo")
     }
 
     fun reset(){
@@ -91,7 +94,7 @@ open class AuthenticationViewModel(
     }
 
     fun changeMode(){
-        require(_ioStateFlow.value is AuthState.LoginMode) { "The current mode is not login nor signup" }
+        require(_ioStateFlow.value is AuthState.LoginMode || _ioStateFlow.value is AuthState.SignUpMode) { "The current mode is not login nor signup" }
 
         if(_ioStateFlow.value is AuthState.LoginMode){
             _ioStateFlow.value = AuthState.SignUpMode()

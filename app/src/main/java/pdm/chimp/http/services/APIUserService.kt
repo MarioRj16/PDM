@@ -29,8 +29,8 @@ class APIUserService(private val apiConnection: ApiConnection): UserService {
         username: String,
         password: String,
         invitationCode: String
-    ): UserOutputModel {
-        return apiConnection.callApi<UserCreateInputModel, UserOutputModel>(Method.POST, apiBaseUrl, data = UserCreateInputModel(username, password, invitationCode))
+    ):Int{
+        return apiConnection.callApi<UserCreateInputModel, Int>(Method.POST, apiBaseUrl, data = UserCreateInputModel(username, password, invitationCode))
     }
 
     override suspend fun invite(token: String): RegistrationInvitationCreateOutputModel {
