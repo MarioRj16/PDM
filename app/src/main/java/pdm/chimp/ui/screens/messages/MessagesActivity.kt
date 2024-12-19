@@ -11,9 +11,10 @@ class MessagesActivity:ChimpsActivity() {
 
     private val viewModel by getViewModel(::MessagesViewModel)
 
-    @SuppressLint("StateFlowValueCalledInComposition")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        viewModel.loadHome()
 
         val channelId = intent.getIntExtra("channel_id", -1)
         val channel = viewModel.getChannel(channelId)
@@ -33,7 +34,7 @@ class MessagesActivity:ChimpsActivity() {
                     }
                     startActivity(intent)
                 },
-                user = viewModel.userInfo.value!!,
+                user = viewModel.userInfo,
                 channel = viewModel.getChannel(channelId)
             )
         }

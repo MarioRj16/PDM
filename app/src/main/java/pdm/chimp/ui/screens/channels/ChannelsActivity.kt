@@ -18,7 +18,7 @@ class ChannelsActivity:ChimpsActivity() {
 
         setContent {
             // Observe the state and channels
-            val state = viewModel.state
+            val state = viewModel.state_channels
             val channels = viewModel.channels
 
             when (state) {
@@ -31,6 +31,7 @@ class ChannelsActivity:ChimpsActivity() {
                             channels = channels,
                             onGoBack = { finish() },
                             onGoToChannel = { id ->
+                                android.util.Log.d("CHANNELS", "GO TO CHANNEL $id")
                                 val intent = Intent(this, MessagesActivity::class.java).apply {
                                     putExtra("channel_id", id)
                                 }

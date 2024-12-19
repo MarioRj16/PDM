@@ -13,11 +13,7 @@ class ChannelInfoViewModel(
     private val preferences: PreferencesRepository
 
 ): ChimpViewModel(preferences,chimpService) {
-
-    private var _state: ChannelInfoState by mutableStateOf(ChannelInfoState.IDLE)
-
-    val state
-        get() = _state
+    
 
     fun inviteMember(username: String, role:String){
         //todo()

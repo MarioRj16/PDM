@@ -11,7 +11,6 @@ class SearchActivity:ChimpsActivity() {
 
     private val viewModel by getViewModel(::SearchViewModel)
 
-    @SuppressLint("StateFlowValueCalledInComposition")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -24,7 +23,7 @@ class SearchActivity:ChimpsActivity() {
                 onGoBack = {
                     finish()
                 },
-                currentUserId = viewModel.userInfo.value!!.userId,
+                currentUserId = viewModel.userInfo.userId,
                 navigateToChannel = { id ->
                     val intent = Intent(this, MessagesActivity::class.java).apply {
                         putExtra("channel_id", id)

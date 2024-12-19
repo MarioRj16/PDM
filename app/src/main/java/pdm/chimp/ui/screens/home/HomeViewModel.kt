@@ -27,43 +27,15 @@ class HomeViewModel(
     }
 
     private var _loadingState by mutableStateOf(HomeLoadingState.NOT_LOADING)
-    private var _state: HomeState by mutableStateOf(HomeState.IDLE)
-    private var _isLoggedIn: Boolean by mutableStateOf(false)
-    private var _username: String by mutableStateOf("")
-    private var _userId: Int by mutableStateOf(0)
+
+
 
     val loadingState: HomeLoadingState
         get() = _loadingState
 
-    val state
-        get() = _state
-
-    val isLoggedIn
-        get() = _isLoggedIn
-
-    val username
-        get() = _username
-
-
-    fun loadHome(){
-        _state =HomeState.LOADING_HOME
-
-        viewModelScope.launch {
-            preferences.getUserInfo()?.let {
-                _isLoggedIn = true
-                _state = HomeState.LOADING_USER_HOME
-                val userInfo = chimpService.userService.home(preferences.getUserInfo()?.token!!)
-                _username = userInfo.username
-                _userId = userInfo.userId
-            }
 
 
 
-
-            _state = HomeState.HOME_LOADED
-        }
-
-    }
 
     fun logout(){
         viewModelScope.launch {

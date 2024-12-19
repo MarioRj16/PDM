@@ -19,7 +19,7 @@ open class ChannelsViewModel (
 
     private var _state: ChannelsState by mutableStateOf(ChannelsState.IDLE)
 
-    val state
+    val state_channels
         get() = _state
 
 

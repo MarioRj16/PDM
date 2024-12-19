@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.UserOutputModel
+import pdm.chimp.ui.screens.home.HomeViewModel.HomeState
 
 
 sealed interface ViewModelOperationState {
@@ -30,12 +31,41 @@ open class ChimpViewModel(
     private val chimpService: ChimpService
 ): ViewModel() {
 
-    private val _userInfoFlow: MutableStateFlow<UserOutputModel?> = MutableStateFlow(null)
+    private var _state: HomeState by mutableStateOf(HomeState.IDLE)
+
+    var _isLoggedIn: Boolean by mutableStateOf(false)
+    var _username: String by mutableStateOf("")
+    var _userId: Int by mutableStateOf(0)
+
+
+    val state
+        get() = _state
+
+    val isLoggedIn
+        get() = _isLoggedIn
+
+    val username
+        get() = _username
 
     val userInfo
-        get() = _userInfoFlow.asStateFlow()
+        get() = UserOutputModel(_userId, _username)
 
 
+    fun loadHome(){
+        _state = HomeState.LOADING_HOME
+        viewModelScope.launch {
+            preferences.getUserInfo()?.let {
+                _isLoggedIn = true
+                _state = HomeState.LOADING_USER_HOME
+                val userInfo = chimpService.userService.home(preferences.getUserInfo()?.token!!)
+                _username = userInfo.username
+                _userId = userInfo.userId
+            }
+
+            _state = HomeState.HOME_LOADED
+        }
+
+    }
     /*
     private var retryFunction: (suspend CoroutineScope.() -> Unit)? = null
 
