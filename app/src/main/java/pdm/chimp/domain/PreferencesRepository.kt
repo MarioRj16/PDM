@@ -3,9 +3,9 @@ package pdm.chimp.domain
 import pdm.chimp.models.output.LoginOutputModel
 
 interface PreferencesRepository {
-    suspend fun getTokenInfo(): LoginOutputModel?
+    suspend fun getUserInfo(): UserInfo?
 
-    suspend fun setTokenInfo(tokenInfo: LoginOutputModel)
+    suspend fun setUserInfo(userInfo: UserInfo)
 
-    suspend fun clearTokenInfo()
+    suspend fun clearUserInfo()
 }

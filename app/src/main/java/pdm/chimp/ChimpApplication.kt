@@ -6,22 +6,23 @@ import okhttp3.OkHttpClient
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import pdm.chimp.domain.PreferencesRepository
+import pdm.chimp.http.utils.ApiConnection
 import pdm.chimp.infra.PreferencesDataStore
+import java.util.concurrent.TimeUnit.SECONDS
 
 class ChimpApplication: Application(), DependenciesContainer {
-
+    private val timeout = 15L
     private val chimpDatastore = "chimpDatastore"
 
     private val dataStore: DataStore<Preferences> by preferencesDataStore(chimpDatastore)
 
-    private val tokenInfoRepository: PreferencesRepository
+    override val userInfoRepository: PreferencesRepository
         get() = PreferencesDataStore(dataStore)
 
-    val httpClient: OkHttpClient =
-        OkHttpClient.Builder()
-            .build()
+    private val httpClient: OkHttpClient = OkHttpClient.Builder().callTimeout(timeout, SECONDS).build()
 
-    override val chimpService = ChimpService(httpClient)
+    override val apiConnection: ApiConnection = ApiConnection(httpClient)
 
+    override val chimpService = ChimpService(apiConnection)
 }
 

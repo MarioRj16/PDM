@@ -1,21 +1,50 @@
 package pdm.chimp.ui.screens.home
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
+import androidx.activity.viewModels
+import pdm.chimp.DependenciesContainer
+import pdm.chimp.domain.UserInfo
 import pdm.chimp.ui.screens.ChimpsActivity
 import pdm.chimp.ui.screens.about.AboutActivity
-import pdm.chimp.ui.screens.authentication.login.LoginActivity
-import pdm.chimp.ui.screens.authentication.register.RegisterActivity
+import pdm.chimp.ui.screens.authentication.AuthActivity
 import pdm.chimp.ui.screens.invitations.InvitationsActivity
 import pdm.chimp.ui.screens.searchchannels.SearchActivity
 
-class HomeActivity: ChimpsActivity(){
+class HomeActivity: ComponentActivity(){
 
-    private val viewModel by getViewModel(::HomeViewModel)
+    companion object {
+        /**
+         * Navigates to the [HomeActivity] activity.
+         * @param ctx the context to be used.
+         * @param userInfo the user information to be passed onto the activity.
+         */
+        fun navigateTo(ctx: Context, userInfo: UserInfo) {
+            ctx.startActivity(createIntent(ctx, userInfo))
+        }
+
+        /**
+         * Builds the intent used to navigate to the [HomeActivity] activity.
+         * @param ctx the context to be used.
+         * @param userInfo the user information to be passed onto the activity.
+         */
+        fun createIntent(ctx: Context, userInfo: UserInfo): Intent {
+            val intent = Intent(ctx, HomeActivity::class.java)
+            return intent
+        }
+    }
+
+    private val dependencies by lazy { application as DependenciesContainer }
+    private val viewModel by viewModels<HomeViewModel> {
+        HomeViewModel.factory(
+            dependencies.chimpService,
+            dependencies.userInfoRepository,
+        )
+    }
+
 
     override fun onCreate(savedInstanceState: Bundle?){
         super.onCreate(savedInstanceState)
@@ -54,7 +83,7 @@ class HomeActivity: ChimpsActivity(){
                     startActivity(intent)
                 },
                 onLoginClick = {
-                    val intent = Intent(this, LoginActivity::class.java)
+                    val intent = Intent(this, AuthActivity::class.java)
                     startActivity(intent)
                 },
                 onLogoutClick = {
@@ -62,7 +91,7 @@ class HomeActivity: ChimpsActivity(){
                     //RELOAD HOME MAYBE
                 },
                 onRegisterClick = {
-                    val intent = Intent(this, RegisterActivity::class.java)
+                    val intent = Intent(this, AuthActivity::class.java)
                     startActivity(intent)
                 },
                 loadingState = viewModel.loadingState
