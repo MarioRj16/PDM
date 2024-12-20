@@ -27,7 +27,8 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelInfoScreen(
-    currentUser: MembershipOutputModel,
+    currentUser: UserOutputModel,
+    currentUserRole: String,
     channel: ChannelOutputModel,
     members: MembershipListOutputModel,
     onInviteMember: (String, String) -> Unit,
@@ -77,7 +78,7 @@ fun ChannelInfoScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (member.user.userId == currentUser.user.userId) MaterialTheme.colorScheme.primary
+                            containerColor = if (member.user.userId == currentUser.userId ) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.surface
                         )
                     ) {
@@ -96,7 +97,7 @@ fun ChannelInfoScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Invite Member Button
-            if (currentUser.role == "owner" || currentUser.role == "member") {
+            if (currentUserRole == "owner" || currentUserRole == "member") {
                 Button(
                     onClick = { showInviteDialog = true },
                     modifier = Modifier.fillMaxWidth()
@@ -211,7 +212,8 @@ fun DropdownMenu(
 @Composable
 fun ChannelInfoScreenPreview() {
     ChannelInfoScreen(
-        currentUser = MembershipOutputModel(1, UserOutputModel(1, "User1"), 1,"owner",""),
+        currentUserRole = "owner",
+        currentUser = UserOutputModel(1, "User1"),
         channel = ChannelOutputModel(1, "Channel 1", UserOutputModel(1, "User1"), "", true, MembershipListOutputModel(listOf(), 0)),
         members = MembershipListOutputModel(listOf(
             MembershipOutputModel(1, UserOutputModel(1, "User1"), 1, "owner", ""),

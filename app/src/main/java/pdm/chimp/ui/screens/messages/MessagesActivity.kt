@@ -32,7 +32,7 @@ class MessagesActivity : ChimpsActivity() {
 
             when (messagesState) {
                 MessagesViewModel.MessagesState.LOADING -> {
-                    LoadingView() // Show a loading spinner
+                    LoadingView()
                 }
                 MessagesViewModel.MessagesState.SUCCESS -> {
                     if (channel != null) {
@@ -50,7 +50,7 @@ class MessagesActivity : ChimpsActivity() {
                                 startActivity(intent)
                             },
                             user = viewModel.userInfo,
-                            channel = channel
+                            userRole = userRole
                         )
                     } else {
                         ErrorView(message = "Channel not found.", onRetry = {
