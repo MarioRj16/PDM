@@ -57,9 +57,8 @@ class HomeViewModel(
     fun createChannel(name: String, isPublic:Boolean){
         viewModelScope.launch {
             _loadingState = HomeLoadingState.LOADING
-            runCatching {
-                chimpService.channelService.createChannel(name,isPublic,preferences.getUserInfo()!!.token)
-            }
+            chimpService.channelService.createChannel(name,isPublic,preferences.getUserInfo()!!.token)
+            _loadingState = HomeLoadingState.LOADED
         }
     }
 

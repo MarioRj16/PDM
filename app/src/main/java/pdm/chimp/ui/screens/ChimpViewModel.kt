@@ -54,18 +54,47 @@ open class ChimpViewModel(
     fun loadHome(){
         _state = HomeState.LOADING_HOME
         viewModelScope.launch {
+            if(preferences.getUserInfo() == null){
+                _state = HomeState.HOME_LOADED
+                return@launch
+            }
             preferences.getUserInfo()?.let {
+
                 _isLoggedIn = true
                 _state = HomeState.LOADING_USER_HOME
-                val userInfo = chimpService.userService.home(preferences.getUserInfo()?.token!!)
-                _username = userInfo.username
-                _userId = userInfo.userId
+                try {
+                    val userInfo = chimpService.userService.home(preferences.getUserInfo()?.token!!)
+                    _username = userInfo.username
+                    _userId = userInfo.userId
+                }catch (e: Exception){
+                    Log.e("ChimpViewModel", e.toString())
+                    _isLoggedIn = false
+                    _state = HomeState.HOME_LOADED
+                    preferences.clearUserInfo()
+                    return@launch
+                }
+
             }
 
             _state = HomeState.HOME_LOADED
         }
 
     }
+/*
+    private fun confirmExpirationDate(){
+        viewModelScope.launch {
+            val userInfo = preferences.getUserInfo()
+            if(userInfo != null){
+                val expirationDate = chimpService.userService.confirmExpirationDate(userInfo.token!!)
+                if(expirationDate != null){
+                    preferences.clearUserInfo()
+                    _isLoggedIn = false
+                }
+            }
+        }
+    }
+
+ */
     /*
     private var retryFunction: (suspend CoroutineScope.() -> Unit)? = null
 

@@ -40,6 +40,7 @@ class ApiConnection(
                             continuation.resumeWith(Result.success(result))
                         } else {
                             val failResult = Json.decodeFromString<ProblemModel>(responseBody)
+                       //     continuation.resumeWithException(IOException(failResult.detail))
                             continuation.resumeWithException(IOException(failResult.detail))
                         }
                     }
