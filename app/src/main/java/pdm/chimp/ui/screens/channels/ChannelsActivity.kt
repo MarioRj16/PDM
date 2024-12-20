@@ -18,7 +18,6 @@ class ChannelsActivity:ChimpsActivity() {
 
         // Trigger channel loading
         viewModel.loadChannels()
-
         setContent {
             // Observe the state and channels
             val state = viewModel.stateChannels
