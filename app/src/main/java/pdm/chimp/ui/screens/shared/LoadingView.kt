@@ -1,4 +1,4 @@
-package pdm.chimp.ui.screens.channels
+package pdm.chimp.ui.screens.shared
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

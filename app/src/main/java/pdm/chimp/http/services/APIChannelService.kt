@@ -77,7 +77,7 @@ class APIChannelService(private val apiConnection: ApiConnection): ChannelServic
     override suspend fun listMessages(channelId: Int, token: String): MessageListOutputModel {
         return apiConnection.callApi<Unit, MessageListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/$channelId/messages",
+            url = "$apiBaseUrl/$channelId",
             token = token
         )
     }

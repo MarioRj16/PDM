@@ -5,6 +5,9 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import pdm.chimp.ui.screens.ChimpsActivity
 import pdm.chimp.ui.screens.messages.MessagesActivity
+import pdm.chimp.ui.screens.shared.ErrorView
+import pdm.chimp.ui.screens.shared.IdleView
+import pdm.chimp.ui.screens.shared.LoadingView
 
 class ChannelsActivity:ChimpsActivity() {
 
