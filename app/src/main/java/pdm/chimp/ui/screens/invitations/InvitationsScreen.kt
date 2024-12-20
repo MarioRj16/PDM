@@ -22,12 +22,11 @@ import pdm.chimp.ui.screens.shared.components.PaginationFooter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InvitationsScreen(
-    uiState: InvitationsViewModel.InvitationsState ,
     invitations: InvitationsListOutputModel,
-    loadPreviousPage: () -> Unit ,
-    loadNextPage: () -> Unit ,
+    loadPreviousPage: () -> Unit,
+    loadNextPage: () -> Unit,
     acceptInvite: (Int) -> Unit,
-    declineInvite: (Int) -> Unit ,
+    declineInvite: (Int) -> Unit,
     onBackClick: () -> Unit
 ) {
 
@@ -62,42 +61,29 @@ fun InvitationsScreen(
                 textAlign = TextAlign.Center
             )
 
-            if (uiState== InvitationsViewModel.InvitationsState.LOADING) {
-                CircularProgressIndicator(
-                    modifier = Modifier.padding(top = 16.dp)
-                )
-            } else if (uiState == InvitationsViewModel.InvitationsState.EMPTY) {
-                Text(
-                    text = "No invitations available.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxSize()
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f), // Allows LazyColumn to take available space but not overlap footer
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f), // Allows LazyColumn to take available space but not overlap footer
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(invitations.invitations) { invitation ->
-                            InvitationItem(
-                                invitation = invitation,
-                                //TODO(CONFIRM IF ITS THE CHANNELINVITATION ID OR CHANNEL ID
-                                onAccept = {acceptInvite(invitation.channelInvitationId) },
-                                onDecline = {declineInvite(invitation.channelInvitationId) }
-                            )
-                        }
+                    items(invitations.invitations) { invitation ->
+                        InvitationItem(
+                            invitation = invitation,
+                            //TODO(CONFIRM IF ITS THE CHANNELINVITATION ID OR CHANNEL ID
+                            onAccept = {acceptInvite(invitation.channelInvitationId) },
+                            onDecline = {declineInvite(invitation.channelInvitationId) }
+                        )
                     }
-                    PaginationFooter(
-                        hasPrevious = invitations.hasPrevious,
-                        hasNext = invitations.hasNext,
-                        currentPage = invitations.page,
-                        onPrevious = { loadPreviousPage() },
-                        onNext = { loadNextPage() }
-                    )
                 }
+                PaginationFooter(
+                    hasPrevious = invitations.hasPrevious,
+                    hasNext = invitations.hasNext,
+                    currentPage = invitations.page,
+                    onPrevious = { loadPreviousPage() },
+                    onNext = { loadNextPage() }
+                )
             }
         }
     }
@@ -148,7 +134,6 @@ fun InvitationItem(
 @Composable
 fun InvitationsScreenPreview() {
     InvitationsScreen(
-        uiState = InvitationsViewModel.InvitationsState.SUCCESS,
         invitations = InvitationsListOutputModel(
             hasNext = false,
             hasPrevious = false,
