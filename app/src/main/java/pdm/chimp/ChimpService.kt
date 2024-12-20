@@ -11,6 +11,7 @@ import pdm.chimp.http.utils.ApiConnection
 class ChimpService(
     apiConnection: ApiConnection,
 ) {
+
     val userService = APIUserService(apiConnection)
     val channelService = APIChannelService(apiConnection)
 }

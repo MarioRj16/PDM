@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.domain.PreferencesRepository
@@ -26,14 +28,6 @@ open class MessagesViewModel(
     val channel get() = _channel
     val user_role get() = _user_role
 
-    fun listen() {
-        viewModelScope.launch {
-            chimpService.channelService.listenToAllChannels(
-                preferences.getUserInfo()!!.token,
-                preferences
-            )
-        }
-    }
 
     fun getMessages(channelId: Int) {
         _messagesState = MessagesState.LOADING

@@ -50,14 +50,14 @@ class HomeActivity: ChimpsActivity(){
     private val viewModel by getViewModel(::HomeViewModel)
 
 
+
     override fun onCreate(savedInstanceState: Bundle?){
         super.onCreate(savedInstanceState)
-/*
-        lifecycleScope.launch{
-            //viewModel.events.collect{}
-        }
 
- */     viewModel.loadHome()
+
+
+        viewModel.loadHome()
+        //viewModel.listen()
         viewModel.createRegistrationToken() // If you delete this line, the first time you click on "Invite User" you will have no token
         setContent{
             HomeScreen(

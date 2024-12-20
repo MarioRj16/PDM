@@ -40,7 +40,10 @@ class APIChannelService(
         )
     }
 
-    override suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository) {
+    override suspend fun listenToAllChannels(token: String) {
+        try {
+
+            android.util.Log.e("SSE","before ")
             apiConnection.client.sse(
                 host = HOST,
                 port = PORT,
@@ -49,13 +52,20 @@ class APIChannelService(
                     bearerAuth(token)
                 }
             ) {
-                 while(true){
-                     incoming.collect { event ->
-                         val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
-                         preferencesRepository.addMessage(messageEvent)
-                     }
-                 }
+                while (true) {
+                    android.util.Log.e("SSE","stateted to liste")
+                    incoming.collect { event ->
+                        println("Listening to all channels")
+                        val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
+                        android.util.Log.e("SSE",messageEvent.content)
+
+
+                    }
+                }
             }
+        }catch (e: Exception){
+            android.util.Log.e("SSE", e.toString())
+        }
     }
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,8 @@ open class ChimpViewModel(
     var _userId: Int by mutableStateOf(0)
 
 
+
+
     val state
         get() = _state
 
@@ -49,6 +52,16 @@ open class ChimpViewModel(
 
     val userInfo
         get() = UserOutputModel(_userId, username)
+
+
+    fun listen() {
+        CoroutineScope(Dispatchers.IO).launch {
+            println("Listening to all channels2223")
+            chimpService.channelService.listenToAllChannels(
+                preferences.getUserInfo()!!.token
+            )
+        }
+    }
 
 
     fun loadHome(){

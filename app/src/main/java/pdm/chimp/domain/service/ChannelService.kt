@@ -10,7 +10,7 @@ import pdm.chimp.models.output.MessageListOutputModel
 interface ChannelService {
     suspend fun createChannel(channelName: String, isPublic: Boolean, token: String): ChannelCreateOutputModel
 
-    suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository)
+    suspend fun listenToAllChannels(token: String)
 
     suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel
 
