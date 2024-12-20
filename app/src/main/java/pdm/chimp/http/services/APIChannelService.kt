@@ -36,7 +36,7 @@ class APIChannelService(private val apiConnection: ApiConnection): ChannelServic
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
         return apiConnection.callApi<Unit, ChannelOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/$channelId",
+            url = "$apiBaseUrl/$channelId/settings",
             token = token
         )
     }

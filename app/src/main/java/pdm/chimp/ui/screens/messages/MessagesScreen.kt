@@ -39,12 +39,12 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MessagesScreen(
-    channel: ChannelOutputModel,
     messages: MessageListOutputModel,
     user: UserOutputModel,
     onSendMessage: (String) -> Unit,
     onGoBack: () -> Unit,
-    onGoSettings : () -> Unit
+    onGoSettings : () -> Unit,
+    userRole: String
 ) {
     var messageText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -123,7 +123,8 @@ fun MessagesScreen(
                             value = messageText,
                             onValueChange = { messageText = it },
                             modifier = Modifier.weight(1f),
-                            placeholder = { Text("Type a message...") }
+                            placeholder = { Text("Type a message...") },
+                            enabled = userRole == "owner" || userRole == "member"
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = {
@@ -131,7 +132,7 @@ fun MessagesScreen(
                                 onSendMessage(messageText)
                                 messageText = ""
                             }
-                        }) {
+                        }, enabled = userRole == "owner" || userRole == "member") {
                             Text("Send")
                         }
                     }
@@ -194,14 +195,15 @@ fun MessagesScreenPreview() {
     var messages by remember { mutableStateOf(createRandomMessageModels(user)) }
     var id = messages.messages.size
     MessagesScreen(
-        channel = ChannelOutputModel(1, "Channel 1",user, "",true, MembershipListOutputModel(listOf(),0)),
+        //channel = ChannelOutputModel(1, "Channel 1",user, "",true, MembershipListOutputModel(listOf(),0)),
         messages = messages,
         user = user,
         onSendMessage = { message ->
             messages = MessageListOutputModel(messages.messages + createMessage(++id,message, user), id)
                         },
         onGoBack = {},
-        onGoSettings = {}
+        onGoSettings = {},
+        userRole = "viewer"
     )
 }
 

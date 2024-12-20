@@ -3,6 +3,8 @@ package pdm.chimp.ui.screens.channelinfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.ui.screens.ChimpViewModel
@@ -15,12 +17,24 @@ class ChannelInfoViewModel(
 ): ChimpViewModel(preferences,chimpService) {
     
 
-    fun inviteMember(username: String, role:String){
-        //todo()
-    }
+    fun inviteMember(channelId:Int,username: String, role:String){
+        viewModelScope.launch {
+            chimpService.channelService.inviteMember(
+                channelId,
+                username,
+                role,
+                preferences.getUserInfo()?.token!!
+            )
+        }
+        }
 
-    fun leaveChannel(){
-
+    fun leaveChannel(channelId: Int){
+        viewModelScope.launch {
+            chimpService.channelService.leaveChannel(
+                channelId,
+                preferences.getUserInfo()?.token!!
+            )
+        }
     }
 
 

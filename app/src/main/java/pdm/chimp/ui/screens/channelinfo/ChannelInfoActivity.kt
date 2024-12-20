@@ -15,9 +15,8 @@ class ChannelInfoActivity():ChimpsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val currentUser = intent.getParcelableExtra<MembershipOutputModel>("current_user")!!
+        val currentUser = intent.getStringExtra("current_user")!!
         val channel = intent.getParcelableExtra<ChannelOutputModel>("channel")!!
-        val members = intent.getParcelableExtra<MembershipListOutputModel>("members")!!
         /*
         import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
@@ -55,14 +54,15 @@ viewModel.loadChannelData(channel)
                     finish()
                 },
                 onInviteMember = { username, role ->
-                    viewModel.inviteMember(username,role)
+                    viewModel.inviteMember(channel.channelId,username,role)
                 },
                 onLeaveChannel = {
-                    viewModel.leaveChannel()
+                    viewModel.leaveChannel(channel.channelId)
                 },
-                currentUser = currentUser,
+                currentUser =viewModel.userInfo,
+                currentUserRole = currentUser,
                 channel = channel,
-                members = members,
+                members = channel.members,
 
             )
 
