@@ -23,6 +23,7 @@ class MessagesActivity : ChimpsActivity() {
         // Load messages and channel data
         viewModel.loadHome()
         viewModel.getMessages(channelId)
+        viewModel.listen()
 
         setContent {
             val messagesState = viewModel.messagesState

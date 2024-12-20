@@ -10,7 +10,9 @@ import pdm.chimp.models.output.LoginOutputModel
 import pdm.chimp.models.output.RegistrationInvitationCreateOutputModel
 import pdm.chimp.models.output.UserOutputModel
 
-class APIUserService(private val apiConnection: ApiConnection): UserService {
+class APIUserService(
+    private val apiConnection: ApiConnection,
+): UserService {
     private val apiBaseUrl = "api/users"
 
     override suspend fun home(token: String): UserOutputModel {

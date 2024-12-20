@@ -25,7 +25,7 @@ open class ChimpsActivity: ComponentActivity() {
     ) = viewModelInit {
         constructor(
             dependenciesContainer.chimpService,
-            dependenciesContainer.userInfoRepository
+            dependenciesContainer.repository
         )
     }
 

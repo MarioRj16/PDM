@@ -28,6 +28,14 @@ open class MessagesViewModel(
     val channel get() = _channel
     val user_role get() = _user_role
 
+    fun listen() {
+        viewModelScope.launch {
+            chimpService.channelService.listenToAllChannels(
+                preferences.getUserInfo()!!.token
+            )
+        }
+    }
+
     fun getMessages(channelId: Int) {
         _messagesState = MessagesState.LOADING
 

@@ -26,7 +26,7 @@ class ChannelInfoViewModel(
                 preferences.getUserInfo()?.token!!
             )
         }
-        }
+    }
 
     fun leaveChannel(channelId: Int){
         viewModelScope.launch {

@@ -1,5 +1,11 @@
 package pdm.chimp.http.services
 
+import io.ktor.client.plugins.sse.sse
+import io.ktor.client.request.bearerAuth
+import kotlinx.serialization.json.Json
+import pdm.chimp.PORT
+import pdm.chimp.URI
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
 import pdm.chimp.http.utils.ApiConnection
 import pdm.chimp.http.utils.Method
@@ -12,8 +18,13 @@ import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.InvitationsListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
+import pdm.chimp.models.output.MessageOutputModel
 
-class APIChannelService(private val apiConnection: ApiConnection): ChannelService {
+
+class APIChannelService(
+    private val apiConnection: ApiConnection,
+    private val preferencesRepository: PreferencesRepository
+): ChannelService {
     private val apiBaseUrl = "api/channel"
 
     override suspend fun createChannel(
@@ -29,8 +40,27 @@ class APIChannelService(private val apiConnection: ApiConnection): ChannelServic
         )
     }
 
-    override suspend fun listenToAllChannels() {
-        TODO("Not yet implemented")
+    override suspend fun listenToAllChannels(token: String) {
+        try{
+            apiConnection.client.sse(
+                host = URI,
+                port = PORT,
+                path = "$apiBaseUrl/channel/listen",
+                request = {
+                    bearerAuth(token)
+                }
+            ) {
+                 while(true){
+                     incoming.collect { event ->
+                         val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
+                         preferencesRepository.addMessage(messageEvent)
+                     }
+                 }
+            }
+            apiConnection.client.close()
+        } catch (e: Exception){
+        // TODO: Handle exception
+        }
     }
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
