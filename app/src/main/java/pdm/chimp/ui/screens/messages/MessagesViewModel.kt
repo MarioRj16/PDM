@@ -4,15 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelOutputModel
-import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
-import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
+
 open class MessagesViewModel(
     private val chimpService: ChimpService,
     private val preferences: PreferencesRepository
@@ -31,7 +29,8 @@ open class MessagesViewModel(
     fun listen() {
         viewModelScope.launch {
             chimpService.channelService.listenToAllChannels(
-                preferences.getUserInfo()!!.token
+                preferences.getUserInfo()!!.token,
+                preferences
             )
         }
     }
