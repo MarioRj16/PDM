@@ -72,8 +72,8 @@ fun InvitationsScreen(
                         InvitationItem(
                             invitation = invitation,
                             //TODO(CONFIRM IF ITS THE CHANNELINVITATION ID OR CHANNEL ID
-                            onAccept = {acceptInvite(invitation.channelInvitationId) },
-                            onDecline = {declineInvite(invitation.channelInvitationId) }
+                            onAccept = {acceptInvite(invitation.channel.channelId) },
+                            onDecline = {declineInvite(invitation.channel.channelId) }
                         )
                     }
                 }

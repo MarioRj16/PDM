@@ -72,7 +72,7 @@ class HomeActivity: ChimpsActivity(){
                     startActivity(intent)
                 },
                 onCreateChannel = { name, isPublic ->
-                    //TODO()
+                    viewModel.createChannel(name, isPublic)
                 },
                 onFetchInvitationsClick = {
                     val intent = Intent(this, InvitationsActivity::class.java)
