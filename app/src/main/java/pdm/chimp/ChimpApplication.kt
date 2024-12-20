@@ -1,30 +1,55 @@
 package pdm.chimp
 
 import android.app.Application
-import okhttp3.OkHttpClient
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.sse.SSE
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import pdm.chimp.domain.PreferencesRepository
+import pdm.chimp.http.utils.ApiConnection
+import pdm.chimp.infra.PreferencesDataStore
 
 class ChimpApplication: Application(), DependenciesContainer {
+    private val timeout = 15L
+    private val chimpDatastore = "chimpDatastore"
 
-    val httpClient: OkHttpClient =
-        OkHttpClient.Builder()
-            .build()
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = chimpDatastore)
 
-    override val chimpService = ChimpService(httpClient)
-/*
-    override val sessionManager: SessionManager
-        get() = TODO("Not yet implemented")
+    override lateinit var repository: PreferencesRepository
 
-
- */
     override fun onCreate() {
         super.onCreate()
-
-
-
-        //sessionManager = SessionManager(this)
+        repository = createRepository()
     }
-    companion object{
-        const val TAG = "ChimpApplication"
+
+    private fun createRepository(): PreferencesRepository {
+        return PreferencesDataStore(applicationContext.dataStore)
     }
+
+    private val client by lazy {
+        HttpClient(OkHttp) {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                        prettyPrint = true
+                        isLenient = true
+                    },
+                )
+            }
+            install(SSE)
+        }
+    }
+
+
+    override val apiConnection: ApiConnection = ApiConnection(client)
+
+    override val chimpService = ChimpService(apiConnection)
 }
 

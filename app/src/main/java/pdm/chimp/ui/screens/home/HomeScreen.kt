@@ -51,7 +51,6 @@ fun HomeScreen(
     onFetchInvitationsClick: () -> Unit,
     onInviteUserClick: () -> String,
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onAboutClick: () -> Unit,
     loadingState: HomeViewModel.HomeLoadingState
@@ -93,7 +92,7 @@ fun HomeScreen(
                         .padding(vertical = 8.dp),
                     iconModifier = Modifier.size(24.dp)
                 )
-
+/* TODO(REMOVED REGISTER BUTTON
                 IconButton(
                     onClick = onRegisterClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
@@ -104,7 +103,7 @@ fun HomeScreen(
                         .fillMaxWidth(0.9f)
                         .padding(vertical = 8.dp),
                     iconModifier = Modifier.size(24.dp)
-                )
+                )*/
             } else {
 
                 IconButton(
@@ -302,7 +301,6 @@ private fun HomeScreenPreview() {
         onFetchInvitationsClick = {},
         onInviteUserClick = { "" },
         onLoginClick = {},
-        onRegisterClick = {},
         onLogoutClick = {},
         onAboutClick = {},
         loadingState = HomeViewModel.HomeLoadingState.LOADED
@@ -321,7 +319,6 @@ private fun UserHomeScreenPreview() {
         onFetchInvitationsClick = {},
         onInviteUserClick = { "MOCK" },
         onLoginClick = {},
-        onRegisterClick = {},
         onLogoutClick = {},
         onAboutClick = {},
         loadingState = HomeViewModel.HomeLoadingState.LOADED

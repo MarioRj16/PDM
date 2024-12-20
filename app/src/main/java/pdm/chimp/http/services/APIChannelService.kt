@@ -1,6 +1,14 @@
 package pdm.chimp.http.services
 
+import io.ktor.client.plugins.sse.sse
+import io.ktor.client.request.bearerAuth
+import kotlinx.serialization.json.Json
+import pdm.chimp.HOST
+import pdm.chimp.PORT
+import pdm.chimp.URI
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
+import pdm.chimp.http.utils.ApiConnection
 import pdm.chimp.http.utils.Method
 import pdm.chimp.http.utils.callApi
 import pdm.chimp.models.input.ChannelSearchInputModel
@@ -11,16 +19,20 @@ import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.InvitationsListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
+import pdm.chimp.models.output.MessageOutputModel
 
-class APIChannelService: ChannelService {
-    private val apiBaseUrl = "api/channels"
+
+class APIChannelService(
+    private val apiConnection: ApiConnection,
+): ChannelService {
+    private val apiBaseUrl = "api/channel"
 
     override suspend fun createChannel(
         channelName: String,
         isPublic: Boolean,
         token: String
     ): ChannelCreateOutputModel {
-        return callApi<ChannelSearchInputModel, ChannelCreateOutputModel>(
+        return apiConnection.callApi<ChannelSearchInputModel, ChannelCreateOutputModel>(
             method = Method.POST,
             url = apiBaseUrl,
             data = ChannelSearchInputModel(channelName, isPublic),
@@ -28,14 +40,38 @@ class APIChannelService: ChannelService {
         )
     }
 
-    override suspend fun listenToAllChannels() {
-        TODO("Not yet implemented")
+    override suspend fun listenToAllChannels(token: String) {
+        try {
+
+            android.util.Log.e("SSE","before ")
+            apiConnection.client.sse(
+                host = HOST,
+                port = PORT,
+                path = "$apiBaseUrl/listen",
+                request = {
+                    bearerAuth(token)
+                }
+            ) {
+                while (true) {
+                    android.util.Log.e("SSE","stateted to liste")
+                    incoming.collect { event ->
+                        println("Listening to all channels")
+                        val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
+                        android.util.Log.e("SSE",messageEvent.content)
+
+
+                    }
+                }
+            }
+        }catch (e: Exception){
+            android.util.Log.e("SSE", e.toString())
+        }
     }
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
-        return callApi<Unit, ChannelOutputModel>(
+        return apiConnection.callApi<Unit, ChannelOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/$channelId",
+            url = "$apiBaseUrl/$channelId/settings",
             token = token
         )
     }
@@ -45,9 +81,9 @@ class APIChannelService: ChannelService {
         pageSize: Int,
         token: String
     ): ChannelListOutputModel {
-        return callApi<Unit, ChannelListOutputModel>(
+        return apiConnection.callApi<Unit, ChannelListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/joined?page=$page&pageSize=$pageSize",
+            url = "$apiBaseUrl?page=$page&pageSize=$pageSize",
             token = token
         )
     }
@@ -58,15 +94,15 @@ class APIChannelService: ChannelService {
         pageSize: Int,
         token: String
     ): ChannelListOutputModel {
-        return callApi<ChannelSearchInputModel, ChannelListOutputModel>(
+        return apiConnection.callApi<ChannelSearchInputModel, ChannelListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/search?name=$channelName&page=$page&pageSize=$pageSize",
+            url = "$apiBaseUrl/search?channelName=$channelName&page=$page&pageSize=$pageSize",
             token = token
         )
     }
 
     override suspend fun joinChannel(channelId: Int, token: String) {
-        callApi<Unit, Unit>(
+        apiConnection.callApi<Unit, Unit>(
             method = Method.POST,
             url = "$apiBaseUrl/$channelId/join",
             token = token
@@ -74,15 +110,15 @@ class APIChannelService: ChannelService {
     }
 
     override suspend fun listMessages(channelId: Int, token: String): MessageListOutputModel {
-        return callApi<Unit, MessageListOutputModel>(
+        return apiConnection.callApi<Unit, MessageListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/$channelId/messages",
+            url = "$apiBaseUrl/$channelId",
             token = token
         )
     }
 
     override suspend fun sendMessage(channelId: Int, token: String, messageContent: String) {
-        callApi<MessageInputModel, Unit>(
+        apiConnection.callApi<MessageInputModel, Unit>(
             method = Method.POST,
             url = "$apiBaseUrl/$channelId",
             data = MessageInputModel(messageContent),
@@ -96,7 +132,7 @@ class APIChannelService: ChannelService {
         inviteeRole: String,
         token: String
     ) {
-        callApi<InvitationInputModel, Unit>(
+        apiConnection.callApi<InvitationInputModel, Unit>(
             method = Method.POST,
             url = "$apiBaseUrl/$channelId/members",
             data = InvitationInputModel(inviteeUsername, inviteeRole),
@@ -109,7 +145,7 @@ class APIChannelService: ChannelService {
         pageSize: Int,
         token: String
     ): InvitationsListOutputModel {
-        return callApi<Unit, InvitationsListOutputModel>(
+        return apiConnection.callApi<Unit, InvitationsListOutputModel>(
             method = Method.GET,
             url = "$apiBaseUrl/invitations?page=$page&pageSize=$pageSize",
             token = token
@@ -117,7 +153,7 @@ class APIChannelService: ChannelService {
     }
 
     override suspend fun acceptInvitation(invitationId: Int, token: String) {
-        callApi<Unit, Unit>(
+        apiConnection.callApi<Unit, Unit>(
             method = Method.POST,
             url = "$apiBaseUrl/invitations/$invitationId/accept",
             token = token
@@ -125,7 +161,7 @@ class APIChannelService: ChannelService {
     }
 
     override suspend fun declineInvitation(invitationId: Int, token: String) {
-        callApi<Unit, Unit>(
+        apiConnection.callApi<Unit, Unit>(
             method = Method.POST,
             url = "$apiBaseUrl/invitations/$invitationId/decline",
             token = token
@@ -133,7 +169,7 @@ class APIChannelService: ChannelService {
     }
 
     override suspend fun leaveChannel(channelId: Int, token: String) {
-        callApi<Unit, Unit>(
+        apiConnection.callApi<Unit, Unit>(
             method = Method.DELETE,
             url = "$apiBaseUrl/$channelId/members",
             token = token

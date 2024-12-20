@@ -1,6 +1,18 @@
 package pdm.chimp.http.utils
 
 import android.util.Log
+import io.ktor.client.HttpClient
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.headers
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Call
@@ -11,100 +23,78 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.IOException
+import pdm.chimp.URI
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
 class ApiConnection(
-    val client: OkHttpClient,
+    val client: HttpClient,
 ) {
 
-    suspend inline fun <reified T> getApi(url: String, token: String): T =
-        suspendCoroutine { continuation ->
-            val request = Request
-                .Builder()
-                .url("$URI$url")
-                .addHeader("Authorization", "Bearer $token")
-                .build()
-            client.newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    continuation.resumeWithException(e)
+    suspend inline fun <reified T> getApi(url: String, token: String): T {
+        try {
+            val response: HttpResponse = client.get("$URI$url") {
+                headers {
+                    append(HttpHeaders.Authorization, "Bearer $token")
                 }
+            }
 
-                override fun onResponse(call: Call, response: Response) {
-                    val responseBody = response.body?.string()
-                    if (responseBody != null) {
-                        if (response.isSuccessful) {
-                            Log.v("Response Body ", responseBody)
-                            val result = Json.decodeFromString<T>(responseBody)
-                            continuation.resumeWith(Result.success(result))
-                        } else {
-                            val failResult = Json.decodeFromString<ProblemModel>(responseBody)
-                            continuation.resumeWithException(IOException(failResult.detail))
-                        }
-                    }
-                }
-            })
+            val responseBody: String = response.bodyAsText()
+
+            return if (response.status.isSuccess()) {
+                Json.decodeFromString(responseBody)
+            } else {
+                val failResult = Json.decodeFromString<ProblemModel>(responseBody)
+                throw IOException(failResult.detail)
+            }
+        } catch (e: Exception) {
+            throw IOException("Failed to fetch data: ${e.message}", e)
         }
+    }
 
     suspend inline fun <reified T, reified R> postApi(url: String, data: T, token: String): R {
-        val json = Json.encodeToString(data)
-        val body = json.toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
-        val request = Request
-            .Builder()
-            .url("$URI$url")
-            .addHeader("Content-Type", "application/json")
-            .addHeader("Authorization", "Bearer $token")
-            .post(body)
-            .build()
-
-        return suspendCoroutine { continuation ->
-            client.newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    Log.v("Login", e.toString())
-                    continuation.resumeWithException(e)
+        try {
+            val response: HttpResponse = client.post("$URI$url") {
+                contentType(ContentType.Application.Json)
+                headers {
+                    append(HttpHeaders.Authorization, "Bearer $token")
                 }
+                setBody(data)
+            }
 
-                override fun onResponse(call: Call, response: Response) {
-                    val responseBody = response.body?.string()
-                    if (responseBody != null) {
-                        if (response.isSuccessful) {
-                            val result = Json.decodeFromString<R>(responseBody)
-                            continuation.resumeWith(Result.success(result))
-                        } else {
-                            val failResult = Json.decodeFromString<ProblemModel>(responseBody)
-                            continuation.resumeWithException(IOException(failResult.detail))
-                        }
-                    }
-                }
-            })
+            val responseBody: String = response.bodyAsText()
+
+            return if (response.status.isSuccess()) {
+                Json.decodeFromString(responseBody)
+            } else {
+                val failResult = Json.decodeFromString<ProblemModel>(responseBody)
+                throw IOException(failResult.detail)
+            }
+        } catch (e: Exception) {
+            throw IOException("Failed to post data: ${e.message}", e)
         }
     }
+
 
     suspend inline fun <reified T> deleteApi(url: String, token: String): T {
-        val request = Request
-            .Builder()
-            .url("$URI$url")
-            .addHeader("Authorization", "Bearer $token")
-            .delete()
-            .build()
-
-        return suspendCoroutine { continuation ->
-            client.newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    continuation.resumeWithException(e)
+        try {
+            val response: HttpResponse = client.delete("$URI$url") {
+                headers {
+                    append(HttpHeaders.Authorization, "Bearer $token")
                 }
+            }
 
-                override fun onResponse(call: Call, response: Response) {
-                    if (!response.isSuccessful) continuation.resumeWithException(IOException("Unexpected code $response"))
-                    val responseBody = response.body?.string()
-                    if (responseBody != null){
-                        val result = Json.decodeFromString<T>(responseBody)
-                        continuation.resume(result)
-                    }
-                }
-            })
+            val responseBody: String = response.bodyAsText()
+
+            return if (response.status.isSuccess()) {
+                Json.decodeFromString(responseBody)
+            } else {
+                throw IOException("Unexpected response code ${response.status}")
+            }
+        } catch (e: Exception) {
+            throw IOException("Failed to delete data: ${e.message}", e)
         }
-
     }
+
 }

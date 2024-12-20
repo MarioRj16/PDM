@@ -1,5 +1,6 @@
 package pdm.chimp.domain.service
 
+import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelCreateOutputModel
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
@@ -9,7 +10,7 @@ import pdm.chimp.models.output.MessageListOutputModel
 interface ChannelService {
     suspend fun createChannel(channelName: String, isPublic: Boolean, token: String): ChannelCreateOutputModel
 
-    suspend fun listenToAllChannels()
+    suspend fun listenToAllChannels(token: String)
 
     suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel
 

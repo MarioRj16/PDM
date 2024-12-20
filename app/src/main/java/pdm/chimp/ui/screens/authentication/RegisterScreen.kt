@@ -1,4 +1,4 @@
-package pdm.chimp.ui.screens.authentication.register
+package pdm.chimp.ui.screens.authentication
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +39,7 @@ import pdm.chimp.ui.theme.LightBlue
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
-    onRegister:(String,String,String,String) -> Unit,
+    onRegister:(String,String,String) -> Unit,
     onRedirectLogin:() -> Unit
 ){
     var username by remember { mutableStateOf("") }
@@ -103,7 +101,7 @@ fun RegisterScreen(
                     if(password != passwordConfirm)
                         alert = true
                     else
-                        onRegister(username,password,passwordConfirm,invitationToken)
+                        onRegister(username,password,invitationToken)
                 },
                 painter = painterResource(id = R.drawable.icon_login),
                 contentDescription = "",
@@ -131,7 +129,7 @@ fun RegisterScreen(
 @Composable
 private fun RegisterScreenPreview(){
     RegisterScreen(
-        onRegister = {_,_,_,_ -> },
+        onRegister = {_,_,_ -> },
         onRedirectLogin = {}
     )
 }

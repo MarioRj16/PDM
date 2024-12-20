@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import pdm.chimp.DEFAULT_PAGE
+import pdm.chimp.DEFAULT_PAGE_SIZE
 import pdm.chimp.R
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
@@ -29,26 +31,19 @@ fun SearchScreen(
     joinChannel: (Int) -> Unit,
     navigateToChannel: (Int) -> Unit,
     currentUserId: Int,
-    onGoBack: ()-> Unit
+    onGoBack: ()-> Unit,
+    page: Int,
+    pageSize: Int,
+    searchTerm: String
 ) {
-    var searchTerm by remember { mutableStateOf("") }
-    var page by remember { mutableStateOf(1) }
-    val pageSize = 10
-    var totalPages by remember { mutableStateOf(0) }
-    var hasPrevious by remember { mutableStateOf(false) }
-    var hasNext by remember { mutableStateOf(false) }
-    var publicChannels by remember { mutableStateOf(channels.channels) }
-    var loading by remember { mutableStateOf(false) }
-
-    LaunchedEffect(searchTerm, page) {
-        loading = true
-        val result = searchChannels(searchTerm, page, pageSize)
-        publicChannels = result.channels
-        totalPages = result.totalPages
-        hasPrevious = result.hasPrevious
-        hasNext = result.hasNext
-        loading = false
-    }
+    var searchTerm by remember { mutableStateOf(searchTerm) }
+    var page by remember { mutableIntStateOf(page) }
+    val pageSize by remember { mutableIntStateOf(pageSize) }
+    var totalPages by remember { mutableIntStateOf(channels.totalPages) }
+    val hasPrevious by remember { mutableStateOf(channels.hasPrevious) }
+    val hasNext by remember { mutableStateOf(channels.hasNext) }
+    val publicChannels by remember { mutableStateOf(channels.channels) }
+    val loading by remember { mutableStateOf(false) }
 
     ChimpScreen {
         Column(
@@ -98,48 +93,62 @@ fun SearchScreen(
                     }
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = { page = 1 }) { // Reset to page 1 on search
+                Button(onClick = {
+                    searchChannels(searchTerm, 1, pageSize)
+                })
+                { // Reset to page 1 on search
+
                     Text("Search")
                 }
             }
 
             // Channels List or Loading/Empty Message
-            if (loading) {
-                Text("Loading channels...", style = MaterialTheme.typography.bodyLarge)
-            } else if (publicChannels.isEmpty()) {
-                Text("No channels found.", style = MaterialTheme.typography.bodyLarge)
-            } else {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                ) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+            when{
+                loading -> {
+                    Text("Loading channels...", style = MaterialTheme.typography.bodyLarge)
+                }
+                publicChannels.isEmpty() -> {
+                    Text("No channels found.", style = MaterialTheme.typography.bodyLarge)
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
                     ) {
-                        items(publicChannels) { channel ->
-                            ChannelListItem(
-                                channel = channel,
-                                currentUserId = currentUserId,
-                                onJoin = {
-                                    joinChannel(it)
-                                    navigateToChannel(it) // Navigate after joining
-                                },
-                                onGoToChannel = { navigateToChannel(it) }
-                            )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(publicChannels) { channel ->
+                                ChannelListItem(
+                                    channel = channel,
+                                    currentUserId = currentUserId,
+                                    onJoin = {
+                                        joinChannel(it)
+                                        navigateToChannel(it) // Navigate after joining
+                                    },
+                                    onGoToChannel = { navigateToChannel(it) }
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Pagination Footer
             PaginationFooter(
                 hasPrevious = hasPrevious,
                 hasNext = hasNext,
                 currentPage = page,
-                onPrevious = { if (hasPrevious) page -= 1 },
-                onNext = { if (hasNext) page += 1 }
+                onPrevious = { if(hasPrevious) {
+                    page--
+                    searchChannels(searchTerm,page,pageSize)
+                }
+                             },
+                onNext = { if(hasNext) {
+                    page++
+                    searchChannels(searchTerm,page,pageSize)
+                } }
             )
         }
     }
@@ -152,6 +161,8 @@ fun ChannelListItem(
     onJoin: (Int) -> Unit,
     onGoToChannel: (Int) -> Unit
 ) {
+    android.util.Log.v("SearchScreen", "channel: ${channel.members.memberships}")
+    android.util.Log.v("USER", "currentUserId: $currentUserId")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -224,7 +235,10 @@ fun SearchScreenPreview() {
             totalSize = 20,
             nextPage = null,
             previousPage = null
-        )
+        ),
+        pageSize = 1,
+        page = 1,
+        searchTerm = ""
     )
 }
 
