@@ -14,8 +14,8 @@ class SearchActivity:ChimpsActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel.searchChannels("", viewModel.page, viewModel.pageSize)
         viewModel.loadHome()
+        viewModel.searchChannels("", viewModel.page, viewModel.pageSize)
         android.util.Log.v("AQUIIIIIIIIII", "USER : ${viewModel.userInfo.userId}")
         setContent {
             when (viewModel.searchState) {

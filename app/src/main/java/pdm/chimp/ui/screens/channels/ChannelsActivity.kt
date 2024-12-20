@@ -17,6 +17,7 @@ class ChannelsActivity:ChimpsActivity() {
         super.onCreate(savedInstanceState)
 
         // Trigger channel loading
+        viewModel.loadHome()
         viewModel.loadChannels()
         setContent {
             // Observe the state and channels

@@ -15,6 +15,7 @@ class ChannelInfoActivity():ChimpsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        viewModel.loadHome()
         val currentUser = intent.getStringExtra("current_user")!!
         val channel = intent.getParcelableExtra<ChannelOutputModel>("channel")!!
         /*
