@@ -29,11 +29,7 @@ class ChimpApplication: Application(), DependenciesContainer {
     }
 
     private fun createRepository(): PreferencesRepository {
-        return repositoryDelegate
-    }
-
-    private val repositoryDelegate: PreferencesRepository by lazy {
-        PreferencesDataStore(applicationContext.dataStore)
+        return PreferencesDataStore(applicationContext.dataStore)
     }
 
     private val client by lazy {
@@ -54,6 +50,6 @@ class ChimpApplication: Application(), DependenciesContainer {
 
     override val apiConnection: ApiConnection = ApiConnection(client)
 
-    override val chimpService = ChimpService(apiConnection, repository)
+    override val chimpService = ChimpService(apiConnection)
 }
 

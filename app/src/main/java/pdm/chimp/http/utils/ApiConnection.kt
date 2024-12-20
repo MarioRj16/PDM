@@ -50,8 +50,6 @@ class ApiConnection(
             }
         } catch (e: Exception) {
             throw IOException("Failed to fetch data: ${e.message}", e)
-        } finally {
-            client.close()
         }
     }
 
@@ -75,8 +73,6 @@ class ApiConnection(
             }
         } catch (e: Exception) {
             throw IOException("Failed to post data: ${e.message}", e)
-        } finally {
-            client.close()
         }
     }
 
@@ -98,8 +94,6 @@ class ApiConnection(
             }
         } catch (e: Exception) {
             throw IOException("Failed to delete data: ${e.message}", e)
-        } finally {
-            client.close()
         }
     }
 

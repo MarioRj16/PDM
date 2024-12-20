@@ -5,7 +5,6 @@ import io.ktor.client.request.bearerAuth
 import kotlinx.serialization.json.Json
 import pdm.chimp.PORT
 import pdm.chimp.URI
-import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
 import pdm.chimp.http.utils.ApiConnection
 import pdm.chimp.http.utils.Method
@@ -23,7 +22,6 @@ import pdm.chimp.models.output.MessageOutputModel
 
 class APIChannelService(
     private val apiConnection: ApiConnection,
-    private val preferencesRepository: PreferencesRepository
 ): ChannelService {
     private val apiBaseUrl = "api/channel"
 
@@ -53,7 +51,7 @@ class APIChannelService(
                  while(true){
                      incoming.collect { event ->
                          val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
-                         preferencesRepository.addMessage(messageEvent)
+                         //preferencesRepository.addMessage(messageEvent)
                      }
                  }
             }
