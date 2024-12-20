@@ -58,6 +58,7 @@ class HomeActivity: ChimpsActivity(){
         }
 
  */     viewModel.loadHome()
+        viewModel.createRegistrationToken() // If you delete this line, the first time you click on "Invite User" you will have no token
         setContent{
             HomeScreen(
                 loggedIn = viewModel.isLoggedIn,
@@ -72,15 +73,14 @@ class HomeActivity: ChimpsActivity(){
                 },
                 onCreateChannel = { name, isPublic ->
                     //TODO()
-                    ""
                 },
                 onFetchInvitationsClick = {
                     val intent = Intent(this, InvitationsActivity::class.java)
                     startActivity(intent)
                 },
                 onInviteUserClick = {
-                    //TODO()
-                     ""
+                    viewModel.createRegistrationToken()
+                    viewModel.registrationToken
                 },
                 onAboutClick = {
                     val intent = Intent(this, AboutActivity::class.java)

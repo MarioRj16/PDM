@@ -1,5 +1,6 @@
 package pdm.chimp.ui.screens.about
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -11,9 +12,7 @@ import androidx.activity.compose.setContent
 import pdm.chimp.ui.screens.ChimpsActivity
 
 class AboutActivity :ChimpsActivity(){
-    //TODO(REMOVE
     val TAG = "ChimpApplication"
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +60,11 @@ class AboutActivity :ChimpsActivity(){
 
     companion object {
         private const val EMAIL_SUBJECT = "about chIMP Application"
+
+        fun navigateTo(origin: Activity) {
+            val intent = Intent(origin, AboutActivity::class.java)
+            origin.startActivity(intent)
+        }
     }
 
 }

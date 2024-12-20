@@ -34,8 +34,25 @@ class HomeViewModel(
         get() = _loadingState
 
 
+    private var _registrationToken by mutableStateOf("")
+    val registrationToken: String
+        get() = _registrationToken
 
 
+
+    fun createRegistrationToken(){
+        viewModelScope.launch {
+            _loadingState = HomeLoadingState.LOADING
+            runCatching {
+                chimpService.userService.invite(preferences.getUserInfo()!!.token)
+            }.onSuccess {
+                _registrationToken = it.invitationCode
+                _loadingState = HomeLoadingState.LOADED
+            }.onFailure {
+                _loadingState = HomeLoadingState.NOT_LOADING
+            }
+        }
+    }
 
     fun logout(){
         viewModelScope.launch {
