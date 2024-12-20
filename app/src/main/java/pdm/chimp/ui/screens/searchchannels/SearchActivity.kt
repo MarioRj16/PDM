@@ -14,7 +14,9 @@ class SearchActivity:ChimpsActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel.searchChannels("", viewModel.page.value, viewModel.pageSize.value)
+        viewModel.searchChannels("", viewModel.page, viewModel.pageSize)
+        viewModel.loadHome()
+        android.util.Log.v("AQUIIIIIIIIII", "USER : ${viewModel.userInfo.userId}")
         setContent {
             when (viewModel.searchState) {
                 SearchState.IDLE, SearchState.LOADING -> LoadingView()
@@ -35,9 +37,12 @@ class SearchActivity:ChimpsActivity() {
                             }
                             startActivity(intent)
                         },
-                        joinChannel = {
-
-                        }
+                        joinChannel = { id ->
+                            viewModel.joinChannel(id)
+                        },
+                        page = viewModel.page,
+                        pageSize = viewModel.pageSize,
+                        searchTerm = viewModel.searchTerm
                     )
                 else ->
                     ErrorView(
@@ -45,8 +50,8 @@ class SearchActivity:ChimpsActivity() {
                         onRetry = {
                             viewModel.searchChannels(
                                 "",
-                                viewModel.page.value,
-                                viewModel.pageSize.value
+                                viewModel.page,
+                                viewModel.pageSize
                             )
                         }
                     )

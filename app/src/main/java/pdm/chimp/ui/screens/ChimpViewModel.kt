@@ -48,7 +48,7 @@ open class ChimpViewModel(
         get() = _username
 
     val userInfo
-        get() = UserOutputModel(_userId, _username)
+        get() = UserOutputModel(_userId, username)
 
 
     fun loadHome(){

@@ -32,10 +32,13 @@ fun SearchScreen(
     navigateToChannel: (Int) -> Unit,
     currentUserId: Int,
     onGoBack: ()-> Unit,
+    page: Int,
+    pageSize: Int,
+    searchTerm: String
 ) {
-    var searchTerm by remember { mutableStateOf("") }
-    var page by remember { mutableIntStateOf(DEFAULT_PAGE) }
-    val pageSize = DEFAULT_PAGE_SIZE
+    var searchTerm by remember { mutableStateOf(searchTerm) }
+    var page by remember { mutableIntStateOf(page) }
+    val pageSize by remember { mutableIntStateOf(pageSize) }
     var totalPages by remember { mutableIntStateOf(channels.totalPages) }
     val hasPrevious by remember { mutableStateOf(channels.hasPrevious) }
     val hasNext by remember { mutableStateOf(channels.hasNext) }
@@ -90,7 +93,11 @@ fun SearchScreen(
                     }
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = { page = 1 }) { // Reset to page 1 on search
+                Button(onClick = {
+                    searchChannels(searchTerm, 1, pageSize)
+                })
+                { // Reset to page 1 on search
+
                     Text("Search")
                 }
             }
@@ -133,8 +140,15 @@ fun SearchScreen(
                 hasPrevious = hasPrevious,
                 hasNext = hasNext,
                 currentPage = page,
-                onPrevious = { if(hasPrevious) page-- },
-                onNext = { if(hasNext) page++ }
+                onPrevious = { if(hasPrevious) {
+                    page--
+                    searchChannels(searchTerm,page,pageSize)
+                }
+                             },
+                onNext = { if(hasNext) {
+                    page++
+                    searchChannels(searchTerm,page,pageSize)
+                } }
             )
         }
     }
@@ -147,6 +161,8 @@ fun ChannelListItem(
     onJoin: (Int) -> Unit,
     onGoToChannel: (Int) -> Unit
 ) {
+    android.util.Log.v("SearchScreen", "channel: ${channel.members.memberships}")
+    android.util.Log.v("USER", "currentUserId: $currentUserId")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -220,6 +236,9 @@ fun SearchScreenPreview() {
             nextPage = null,
             previousPage = null
         ),
+        pageSize = 1,
+        page = 1,
+        searchTerm = ""
     )
 }
 

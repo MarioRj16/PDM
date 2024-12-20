@@ -29,13 +29,17 @@ open class SearchViewModel (
     val channels: ChannelListOutputModel?
         get() = _channels
 
-    private var _page = MutableStateFlow(DEFAULT_PAGE)
-    val page: MutableStateFlow<Int>
+    private var _page:Int by mutableStateOf(DEFAULT_PAGE)
+    val page: Int
         get() = _page
 
-    private var _pageSize = MutableStateFlow(DEFAULT_PAGE_SIZE)
-    val pageSize: MutableStateFlow<Int>
+    private var _pageSize:Int by mutableStateOf(DEFAULT_PAGE_SIZE)
+    val pageSize: Int
         get() = _pageSize
+
+    private var _searchTearm:String by mutableStateOf("")
+    val searchTerm: String
+        get() = _searchTearm
 
 
     fun searchChannels(name: String, page: Int, pageSize: Int){
@@ -52,9 +56,25 @@ open class SearchViewModel (
             .onSuccess { result ->
                 _channels = result
                 _searchState = SearchState.SUCCESS
+                _page = page
+                _pageSize = pageSize
+                _searchTearm = name
             }
             .onFailure { _searchState = SearchState.ERROR }
         }
     }
 
+    fun joinChannel(channelId: Int){
+        viewModelScope.launch {
+            runCatching {
+                val token = preferences.getUserInfo()?.token
+                    ?: throw IllegalArgumentException("Token not found")
+                chimpService.channelService.joinChannel(channelId, token)
+            }.onSuccess {
+
+            }.onFailure {
+
+            }
+        }
+    }
 }
