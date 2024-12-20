@@ -61,7 +61,7 @@ class APIChannelService(private val apiConnection: ApiConnection): ChannelServic
     ): ChannelListOutputModel {
         return apiConnection.callApi<ChannelSearchInputModel, ChannelListOutputModel>(
             method = Method.GET,
-            url = "$apiBaseUrl/search?name=$channelName&page=$page&pageSize=$pageSize",
+            url = "$apiBaseUrl/search?channelName=$channelName&page=$page&pageSize=$pageSize",
             token = token
         )
     }
