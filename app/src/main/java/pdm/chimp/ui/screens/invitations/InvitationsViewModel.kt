@@ -1,15 +1,14 @@
 package pdm.chimp.ui.screens.invitations
 
-import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.runBlocking
 import pdm.chimp.ChimpService
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelInvitationOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.InvitationsListOutputModel
-import pdm.chimp.models.output.ListInvitationsOutputModel
 import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MembershipOutputModel
 import pdm.chimp.models.output.UserOutputModel
@@ -24,59 +23,24 @@ open class InvitationsViewModel (
     val uiState: StateFlow<InvitationsState> = _uiState
 
     private val _invitations = MutableStateFlow<InvitationsListOutputModel?>(null)
-    val invitations get() = _invitations.value
-    init {
-        loadInvitations()
-    }
+    val invitations: InvitationsListOutputModel?
+        get() = _invitations.value
 
-    fun loadInvitations(page: Int = 1) {
-        _uiState.update { InvitationsState.LOADING }
-        // Simulate API call
-        // Replace with your repository logic
-        val mockInvitations = listOf(
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-            ChannelInvitationOutputModel(1, UserOutputModel(1,"inviter"),1, ChannelOutputModel(1,"channel", UserOutputModel(1,"invitee"), "2024-12-01",true,
-                MembershipListOutputModel(listOf(MembershipOutputModel(1, UserOutputModel(1,"invitee"), 1, "Member","2024-12-01")), 1)
-            ),
-                "Member", "2024-12-01"),
-        )
+    private val _page = MutableStateFlow(1)
+    val page: Int
+        get() = _page.value
 
-        val mockInvitationsOutputModel=InvitationsListOutputModel(
-            mockInvitations,
-            mockInvitations.size,
-            0,
-            0,
-            0,
-            false,
-            false,
-            null,
-            null,
-            )
-        _invitations.update { mockInvitationsOutputModel }
-        _uiState.update {InvitationsState.SUCCESS}
+    fun loadInvitations() {
+        runBlocking {
+            _uiState.update { InvitationsState.LOADING }
+            // Simulate API call
+            // Replace with your repository logic
+            val token = preferences.getUserInfo()?.token ?: throw IllegalArgumentException("Token not found")
+            _invitations.update {
+                chimpService.channelService.listInvitations(page, 5, token)
+            }
+            _uiState.update {InvitationsState.SUCCESS}
+        }
     }
 
     fun acceptInvitation(channelId: Int) {
@@ -95,10 +59,12 @@ open class InvitationsViewModel (
         //loadInvitations(uiState.value.currentPage + 1)
     }
 
-    enum class InvitationsState {
-        LOADING,
-        EMPTY,
-        SUCCESS
-    }
 
+}
+
+enum class InvitationsState {
+    LOADING,
+    EMPTY,
+    SUCCESS,
+    ERROR
 }
