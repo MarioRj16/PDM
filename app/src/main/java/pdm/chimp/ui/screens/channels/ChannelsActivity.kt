@@ -21,7 +21,7 @@ class ChannelsActivity:ChimpsActivity() {
 
         setContent {
             // Observe the state and channels
-            val state = viewModel.state_channels
+            val state = viewModel.stateChannels
             val channels = viewModel.channels
 
             when (state) {
