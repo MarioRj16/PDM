@@ -3,6 +3,7 @@ package pdm.chimp.http.services
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.request.bearerAuth
 import kotlinx.serialization.json.Json
+import pdm.chimp.HOST
 import pdm.chimp.PORT
 import pdm.chimp.URI
 import pdm.chimp.domain.PreferencesRepository
@@ -40,11 +41,10 @@ class APIChannelService(
     }
 
     override suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository) {
-        try{
             apiConnection.client.sse(
-                host = URI,
+                host = HOST,
                 port = PORT,
-                path = "$apiBaseUrl/channel/listen",
+                path = "$apiBaseUrl/listen",
                 request = {
                     bearerAuth(token)
                 }
@@ -56,10 +56,6 @@ class APIChannelService(
                      }
                  }
             }
-            apiConnection.client.close()
-        } catch (e: Exception){
-        // TODO: Handle exception
-        }
     }
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
