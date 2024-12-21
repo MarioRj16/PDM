@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +35,8 @@ private const val DEV_INFO_CORNER_RADIUS = 8
 private const val IMAGE_SIZE = 110
 private const val DEV_INFO_HEIGHT = 140
 
+const val ABOUT_AUTHOR_TAG = "author"
+
 @Composable
 fun AuthorInfoView(
     author: AuthorInfo,
@@ -41,7 +44,7 @@ fun AuthorInfoView(
     onOpenUrl: (Uri) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(DEV_INFO_MAX_WIDTH_FACTOR),
+        modifier = Modifier.fillMaxWidth(DEV_INFO_MAX_WIDTH_FACTOR).testTag(ABOUT_AUTHOR_TAG),
         verticalAlignment = Alignment.CenterVertically
     ) {
 

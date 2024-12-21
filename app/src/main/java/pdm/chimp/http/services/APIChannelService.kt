@@ -1,11 +1,11 @@
 package pdm.chimp.http.services
 
+import android.util.Log
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.request.bearerAuth
 import kotlinx.serialization.json.Json
 import pdm.chimp.HOST
 import pdm.chimp.PORT
-import pdm.chimp.URI
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
 import pdm.chimp.http.utils.ApiConnection
@@ -40,9 +40,8 @@ class APIChannelService(
         )
     }
 
-    override suspend fun listenToAllChannels(token: String) {
+    override suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository) {
         try {
-
             android.util.Log.e("SSE","before ")
             apiConnection.client.sse(
                 host = HOST,
@@ -63,8 +62,10 @@ class APIChannelService(
                     }
                 }
             }
-        }catch (e: Exception){
-            android.util.Log.e("SSE", e.toString())
+            apiConnection.client.close()
+        } catch (e: Exception) {
+            Log.wtf("APIChannelService", e.message.toString())
+            e.printStackTrace()
         }
     }
 

@@ -1,0 +1,5 @@
+package chimp
+
+class ChannelsScreenTests {
+
+}

@@ -1,0 +1,4 @@
+package chimp
+
+class RegisterScreenTests {
+}

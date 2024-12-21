@@ -17,20 +17,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.R
 import pdm.chimp.ui.screens.ChimpScreen
-import pdm.chimp.ui.screens.about.components.AuthorInfo
 import pdm.chimp.ui.screens.about.components.AuthorInfoView
 import pdm.chimp.ui.screens.shared.components.IconButton
 import pdm.chimp.ui.screens.shared.components.ScreenTitle
+import pdm.chimp.ui.theme.DarkBlueBackground
 
 
 const val IMAGE_PADDING = 8
 private val githubRepoUrl = Uri.parse("https://github.com/isel-leic-pdm/project-2024-g32")
+
+const val ABOUT_TITLE_TAG = "title"
+const val ABOUT_GITHUB_REPO_TAG = "githubRepo"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +46,7 @@ fun AboutScreen(
     ChimpScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().testTag(ABOUT_TITLE_TAG)
         ) {
 
             TopAppBar(
@@ -56,15 +60,14 @@ fun AboutScreen(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF001F4D), // Dark blue background color
-                    titleContentColor = Color.White, // White title color
+                    containerColor = DarkBlueBackground,
+                    titleContentColor = Color.White,
                     actionIconContentColor = Color.White,
 
                     ),
                 modifier = Modifier.fillMaxWidth()
             )
             ScreenTitle(title = stringResource(R.string.about_title))
-
             authors.forEach { author ->
                 AuthorInfoView(
                     author = author,
@@ -85,29 +88,12 @@ fun AboutScreen(
                 modifier = Modifier
                     .clickable { onOpenUrl(githubRepoUrl) }
                     .padding(IMAGE_PADDING.dp)
+                    .testTag(ABOUT_GITHUB_REPO_TAG)
             )
 
-            //GoBackButton(onClick = onBackButtonClicked)
         }
     }
 }
-
-private val authors = listOf(
-    AuthorInfo(
-        number = "50546",
-        name = "Rafael Nicolau",
-        githubLink = Uri.parse("https://github.com/Rxfa"),
-        email = "A50546@alunos.isel.pt",
-        imageId = R.drawable.author_rafael_nicolau
-    ),
-    AuthorInfo(
-        number = "50561",
-        name = "Mário Carvalho",
-        githubLink = Uri.parse("https://github.com/MarioRj16"),
-        email = "A50561@alunos.isel.pt",
-        imageId = R.drawable.author_mario_carvalho
-    )
-)
 
 @Preview
 @Composable
