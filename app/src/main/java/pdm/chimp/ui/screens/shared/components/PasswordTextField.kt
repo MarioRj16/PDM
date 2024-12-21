@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -21,10 +22,12 @@ import pdm.chimp.R
 fun PasswordTextField(
     label: String = "Password",
     password: String,
-    onPasswordChange: (String) -> Unit
+    tag: String? = null,
+    onPasswordChange: (String) -> Unit,
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(
+        modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
         value = password,
         onValueChange = { onPasswordChange(it) },
         label = { Text(label) },
