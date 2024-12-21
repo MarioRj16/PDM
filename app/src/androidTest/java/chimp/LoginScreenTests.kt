@@ -16,7 +16,7 @@ import pdm.chimp.ui.screens.authentication.LOGIN_TITLE_TAG
 import pdm.chimp.ui.screens.authentication.LOGIN_USERNAME_TAG
 import pdm.chimp.ui.screens.authentication.LoginScreen
 
-class LoginScreenTest {
+class LoginScreenTests {
 
     @get:Rule
     val composeTestRule = createComposeRule()

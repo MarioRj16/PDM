@@ -1,5 +1,0 @@
-package chimp
-
-class AuthScreenTests {
-
-}
