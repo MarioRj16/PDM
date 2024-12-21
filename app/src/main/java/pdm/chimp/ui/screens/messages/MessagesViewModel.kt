@@ -91,6 +91,29 @@ class MessagesViewModel(
         }
     }
 
+
+
+    fun inviteMember(channelId:Int,username: String, role:String){
+        viewModelScope.launch {
+            chimpService.channelService.inviteMember(
+                channelId,
+                username,
+                role,
+                preferences.getUserInfo()?.token!!
+            )
+        }
+    }
+
+    fun leaveChannel(channelId: Int){
+        viewModelScope.launch {
+            chimpService.channelService.leaveChannel(
+                channelId,
+                preferences.getUserInfo()?.token!!
+            )
+        }
+    }
+
+
     enum class MessagesState {
         IDLE,
         LOADED,
