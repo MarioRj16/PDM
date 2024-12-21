@@ -70,10 +70,9 @@ fun MessagesScreen(
     }
 
     LaunchedEffect(messages.messages.size) {
-        if (isNearBottom) {
-            coroutineScope.launch {
-                listState.animateScrollToItem(messages.messages.size - 1)
-            }
+        coroutineScope.launch {
+            listState.animateScrollToItem(messages.messages.size - 1)
+
         }
     }
 

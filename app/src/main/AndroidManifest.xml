@@ -33,7 +33,6 @@
 
         <activity android:name=".ui.screens.authentication.AuthActivity" />
         <activity android:name="pdm.chimp.ui.screens.about.AboutActivity"/>
-        <activity android:name=".ui.screens.channelinfo.ChannelInfoActivity"/>
         <activity android:name=".ui.screens.channels.ChannelsActivity"/>
         <activity android:name=".ui.screens.invitations.InvitationsActivity"/>
         <activity android:name=".ui.screens.messages.MessagesActivity"/>
