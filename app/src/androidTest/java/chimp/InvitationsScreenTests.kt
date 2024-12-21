@@ -1,7 +1,6 @@
 package chimp
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -16,7 +15,7 @@ import pdm.chimp.ui.screens.invitations.loadPreviousPage
 import pdm.chimp.ui.screens.invitations.mockInvitations
 import pdm.chimp.ui.screens.invitations.onBackClick
 
-class InvitationsScreenTest {
+class InvitationsScreenTests {
 
     @get:Rule
     val composeTestRule = createComposeRule()

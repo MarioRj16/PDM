@@ -14,7 +14,7 @@ import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.channels.ChannelsScreen
 import pdm.chimp.ui.screens.channels.ChannelsScreenTags
 
-class ChannelsScreenTest {
+class ChannelsScreenTests {
 
     @get:Rule
     val composeTestRule = createComposeRule()

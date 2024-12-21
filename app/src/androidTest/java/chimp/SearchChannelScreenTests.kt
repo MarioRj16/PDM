@@ -8,7 +8,7 @@ import pdm.chimp.ui.screens.searchchannels.SearchScreen
 import pdm.chimp.ui.screens.searchchannels.SearchScreenTags
 import pdm.chimp.ui.screens.searchchannels.mockChannelOutputModel
 
-class SearchScreenTest {
+class SearchScreenTests {
 
     @get:Rule
     val composeTestRule = createComposeRule()
