@@ -3,9 +3,8 @@ package chimp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -18,7 +17,7 @@ import pdm.chimp.ui.screens.authentication.REGISTER_REDIRECT_LOGIN_TAG
 import pdm.chimp.ui.screens.authentication.REGISTER_USERNAME_TAG
 import pdm.chimp.ui.screens.authentication.RegisterScreen
 
-class RegisterScreenTest {
+class RegisterScreenTests {
 
     @get:Rule
     val composeTestRule = createComposeRule()
