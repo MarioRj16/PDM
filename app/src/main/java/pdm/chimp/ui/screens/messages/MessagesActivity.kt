@@ -20,10 +20,11 @@ class MessagesActivity : ChimpsActivity() {
 
         val channelId = intent.getIntExtra("channel_id", -1)
 
-        // Load messages and channel data
-        viewModel.loadHome()
-        viewModel.getMessages(channelId)
-        //viewModel.listen()
+            viewModel.loadHome()
+            viewModel.getMessages(channelId)
+            viewModel.listen()
+
+
 
         setContent {
             val messagesState = viewModel.messagesState
@@ -51,7 +52,7 @@ class MessagesActivity : ChimpsActivity() {
                                 startActivity(intent)
                             },
                             user = viewModel.userInfo,
-                            userRole = userRole
+                            userRole = viewModel.user_role
                         )
                     } else {
                         ErrorView(message = "Channel not found.", onRetry = {

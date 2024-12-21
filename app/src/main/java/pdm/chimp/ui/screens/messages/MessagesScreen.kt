@@ -61,7 +61,7 @@ fun MessagesScreen(
     var messageText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-
+    android.util.Log.v("MessagesScreen", "userRole: $userRole")
     val isNearBottom by remember {
         derivedStateOf {
             val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index

@@ -1,5 +1,6 @@
 package pdm.chimp.ui.screens.channelinfo
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import pdm.chimp.ChimpService
@@ -7,6 +8,8 @@ import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.MembershipListOutputModel
 import pdm.chimp.models.output.MembershipOutputModel
 import pdm.chimp.ui.screens.ChimpsActivity
+import pdm.chimp.ui.screens.channels.ChannelsActivity
+import pdm.chimp.ui.screens.home.HomeActivity
 
 class ChannelInfoActivity():ChimpsActivity() {
 
@@ -59,6 +62,9 @@ viewModel.loadChannelData(channel)
                 },
                 onLeaveChannel = {
                     viewModel.leaveChannel(channel.channelId)
+                    //val intent= Intent(this,HomeActivity::class.java)
+                   // startActivity(intent)
+                    finish()
                 },
                 currentUser =viewModel.userInfo,
                 currentUserRole = currentUser,

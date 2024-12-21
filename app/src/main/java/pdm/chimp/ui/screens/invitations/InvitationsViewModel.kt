@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.DEFAULT_PAGE
-import pdm.chimp.DEFAULT_PAGE_SIZE
+import pdm.chimp.DEFAULT_PAGE_SIZE_INVITATIONS
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.InvitationsListOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
@@ -34,7 +34,7 @@ open class InvitationsViewModel (
             _uiState = InvitationState.LOADING
             runCatching {
                 val token = preferences.getUserInfo()?.token ?: throw IllegalArgumentException("Token not found")
-                chimpService.channelService.listInvitations(page, DEFAULT_PAGE_SIZE, token)
+                chimpService.channelService.listInvitations(page, DEFAULT_PAGE_SIZE_INVITATIONS, token)
             }
             .onSuccess { result ->
                 _invitations = result

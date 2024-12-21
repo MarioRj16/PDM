@@ -11,7 +11,6 @@ class InvitationsActivity():ChimpsActivity() {
 
     private val viewModel by getViewModel ( ::InvitationsViewModel )
 
-    @SuppressLint("StateFlowValueCalledInComposition")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel.loadInvitations()

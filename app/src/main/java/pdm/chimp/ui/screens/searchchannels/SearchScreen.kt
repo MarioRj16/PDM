@@ -32,9 +32,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import pdm.chimp.DEFAULT_PAGE
 import pdm.chimp.R
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
+import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.models.output.UserOutputModel
+import pdm.chimp.ui.screens.shared.components.PaginationFooter
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
 import pdm.chimp.ui.screens.shared.components.PaginationFooter
@@ -47,7 +51,7 @@ fun SearchScreen(
     joinChannel: (Int) -> Unit,
     navigateToChannel: (Int) -> Unit,
     currentUserId: Int,
-    onGoBack: () -> Unit,
+    onGoBack: ()-> Unit,
     page: Int,
     pageSize: Int,
     searchTerm: String
@@ -188,6 +192,8 @@ fun ChannelListItem(
     onGoToChannel: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    android.util.Log.v("SearchScreen", "channel: ${channel.members.memberships}")
+    android.util.Log.v("USER", "currentUserId: $currentUserId")
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -232,6 +238,8 @@ fun ChannelListItem(
 @Preview
 @Composable
 fun SearchScreenPreview() {
+
+    val channels = createMultipleChannels(20)
     SearchScreen(
         searchChannels = { _, _, _ -> mockChannelOutputModel },
         joinChannel = {},

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.DEFAULT_PAGE
-import pdm.chimp.DEFAULT_PAGE_SIZE
+import pdm.chimp.DEFAULT_PAGE_SIZE_SEARCH
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
@@ -33,7 +33,7 @@ open class SearchViewModel (
     val page: Int
         get() = _page
 
-    private var _pageSize:Int by mutableStateOf(DEFAULT_PAGE_SIZE)
+    private var _pageSize:Int by mutableStateOf(DEFAULT_PAGE_SIZE_SEARCH)
     val pageSize: Int
         get() = _pageSize
 

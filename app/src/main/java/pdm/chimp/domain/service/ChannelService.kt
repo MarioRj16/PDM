@@ -6,11 +6,12 @@ import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.InvitationsListOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
+import pdm.chimp.models.output.MessageOutputModel
 
 interface ChannelService {
     suspend fun createChannel(channelName: String, isPublic: Boolean, token: String): ChannelCreateOutputModel
 
-    suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository)
+    suspend fun listenToAllChannels(token: String, onEventReceived: (MessageOutputModel) -> Unit)
 
     suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel
 

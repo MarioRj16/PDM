@@ -1,11 +1,11 @@
 package pdm.chimp.http.services
 
-import android.util.Log
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.request.bearerAuth
 import kotlinx.serialization.json.Json
 import pdm.chimp.HOST
 import pdm.chimp.PORT
+import pdm.chimp.URI
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
 import pdm.chimp.http.utils.ApiConnection
@@ -40,34 +40,49 @@ class APIChannelService(
         )
     }
 
-    override suspend fun listenToAllChannels(token: String, preferencesRepository: PreferencesRepository) {
-        try {
-            android.util.Log.e("SSE","before ")
-            apiConnection.client.sse(
-                host = HOST,
-                port = PORT,
-                path = "$apiBaseUrl/listen",
-                request = {
-                    bearerAuth(token)
-                }
-            ) {
-                while (true) {
-                    android.util.Log.e("SSE","stateted to liste")
+    override suspend fun listenToAllChannels(token: String, onEventReceived: (MessageOutputModel) -> Unit) {
+
+            try {
+                android.util.Log.e("SSE", "Attempting to establish SSE connection...")
+
+                apiConnection.client.sse(
+                    scheme = "https",
+                    host = HOST,
+                    port = PORT,
+                    path = "$apiBaseUrl/listen",
+                    request = {
+                        bearerAuth(token)
+                    }
+                ) {
+                    android.util.Log.e("SSE", "SSE connection established.")
+
+                    // Collect incoming events
                     incoming.collect { event ->
-                        println("Listening to all channels")
-                        val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
-                        android.util.Log.e("SSE",messageEvent.content)
+                        android.util.Log.e("SSE", "Received event: $event")
 
+                        if (!event.data.isNullOrEmpty()) {
+                            try {
+                                val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
+                                android.util.Log.e("SSE", "Decoded message content: ${messageEvent.content}")
 
+                                // Pass the decoded message to the callback
+                                onEventReceived(messageEvent)
+                            } catch (e: Exception) {
+                                android.util.Log.e("SSE", "Failed to decode event: ${e.message}")
+                            }
+                        } else {
+                            android.util.Log.e("SSE", "Event data is null or empty.")
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("SSE", "Error in SSE connection: ${e.message}")
+                e.printStackTrace()
+
             }
-            apiConnection.client.close()
-        } catch (e: Exception) {
-            Log.wtf("APIChannelService", e.message.toString())
-            e.printStackTrace()
-        }
+
     }
+
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
         return apiConnection.callApi<Unit, ChannelOutputModel>(

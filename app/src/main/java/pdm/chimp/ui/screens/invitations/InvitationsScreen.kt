@@ -37,7 +37,7 @@ fun InvitationsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TopAppBar(
-                title = { Text("Channels") },
+                title = { Text("Channels Invitations") },
                 navigationIcon = {
                     pdm.chimp.ui.screens.shared.components.IconButton(
                         onClick = { onBackClick() },
@@ -54,11 +54,6 @@ fun InvitationsScreen(
                     actionIconContentColor = Color.White,
                 ),
                 modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                text = "Invitations",
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center
             )
 
             Column(

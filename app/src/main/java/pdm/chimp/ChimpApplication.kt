@@ -1,5 +1,6 @@
 package pdm.chimp
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -14,6 +15,7 @@ import kotlinx.serialization.json.Json
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.http.utils.ApiConnection
 import pdm.chimp.infra.PreferencesDataStore
+import java.time.Duration
 
 class ChimpApplication: Application(), DependenciesContainer {
     private val timeout = 15L
@@ -44,6 +46,7 @@ class ChimpApplication: Application(), DependenciesContainer {
                 )
             }
             install(SSE)
+
         }
     }
 
