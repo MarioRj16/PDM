@@ -9,7 +9,9 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -29,8 +31,8 @@ open class ChimpViewModel(
     private var listeningJob: Job? = null
 
     // A shared flow for broadcasting incoming messages
-    private val _incomingMessages = MutableStateFlow<MessageOutputModel?>(null)
-    val incomingMessages = _incomingMessages.asStateFlow()
+    private val _incomingMessages = MutableSharedFlow<MessageOutputModel>()
+    val incomingMessages = _incomingMessages.asSharedFlow()
 
     private var _state: HomeState by mutableStateOf(HomeState.IDLE)
     var _isLoggedIn: Boolean by mutableStateOf(false)
