@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -35,6 +36,15 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 import pdm.chimp.ui.screens.shared.components.PasswordTextField
 import pdm.chimp.ui.screens.shared.components.ScreenTitle
 import pdm.chimp.ui.theme.LightBlue
+
+const val REGISTER_USERNAME_TAG = "register_username"
+const val REGISTER_PASSWORD_TAG = "register_password"
+const val REGISTER_PASSWORD_CONFIRM_TAG = "register_password_confirm"
+const val REGISTER_INVITATION_TOKEN_TAG = "register_invitation_token"
+
+const val REGISTER_REDIRECT_LOGIN_TAG = "register_redirect_login"
+const val REGISTER_BUTTON_TAG = "register_button"
+const val REGISTER_ALERT_DIALOG_TAG = "register_alert_dialog"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,14 +65,15 @@ fun RegisterScreen(
             ScreenTitle(title = stringResource(R.string.register_title))
 
             OutlinedTextField(
+                modifier = Modifier.testTag(REGISTER_USERNAME_TAG),
                 value = username,
                 onValueChange = {username = it},
                 singleLine = true,
                 label = { Text("Username") }
             )
 
-            PasswordTextField(password = password, onPasswordChange = {password = it})
-            PasswordTextField("Confirm Password", passwordConfirm) { passwordConfirm = it }
+            PasswordTextField(password = password, onPasswordChange = {password = it}, tag = REGISTER_PASSWORD_TAG)
+            PasswordTextField("Confirm Password", passwordConfirm, tag = REGISTER_PASSWORD_CONFIRM_TAG) { passwordConfirm = it }
 
             if(alert){
                 AlertDialog(
@@ -74,7 +85,11 @@ fun RegisterScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Passwords do not match", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    "Passwords do not match",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.testTag(REGISTER_ALERT_DIALOG_TAG)
+                                )
 
                                 Spacer(modifier = Modifier.height(16.dp)) // Space between text and button
 
@@ -91,6 +106,7 @@ fun RegisterScreen(
 
 
             OutlinedTextField(
+                modifier = Modifier.testTag(REGISTER_INVITATION_TOKEN_TAG),
                 value = invitationToken,
                 onValueChange = {invitationToken = it},
                 singleLine = true,
@@ -106,9 +122,12 @@ fun RegisterScreen(
                 painter = painterResource(id = R.drawable.icon_login),
                 contentDescription = "",
                 text = stringResource(R.string.login_title),
-                modifier = Modifier.size(90.dp)
+                modifier = Modifier.size(90.dp).testTag(REGISTER_BUTTON_TAG)
             )
-            ScreenTitle(title = stringResource(R.string.register_already_account), modifier = Modifier.offset(y = (-16).dp))
+            ScreenTitle(
+                title = stringResource(R.string.register_already_account),
+                modifier = Modifier.offset(y = (-16).dp)
+            )
             ClickableText(
                 AnnotatedString(stringResource((R.string.register_redirect_login))), onClick = {
                 onRedirectLogin() },
@@ -116,7 +135,7 @@ fun RegisterScreen(
                     color = LightBlue,
                     textDecoration = TextDecoration.Underline
                 ),
-                modifier = Modifier.offset(y = (-16).dp)
+                modifier = Modifier.offset(y = (-16).dp).testTag(REGISTER_REDIRECT_LOGIN_TAG)
 
             )
 
