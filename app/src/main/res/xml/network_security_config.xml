@@ -1,5 +1,5 @@
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">7de1-2001-8a0-5745-5701-ef79-2a9c-a5d6-23e7.ngrok-free.app</domain>
+        <domain includeSubdomains="true">pangolin-steady-termite.ngrok-free.app</domain>
     </domain-config>
 </network-security-config>
