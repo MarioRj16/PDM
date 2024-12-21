@@ -47,6 +47,7 @@ import pdm.chimp.models.output.MessageOutputModel
 import pdm.chimp.models.output.UserOutputModel
 import pdm.chimp.ui.screens.ChimpScreen
 import pdm.chimp.ui.screens.shared.components.IconButton
+import kotlin.math.max
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +72,8 @@ fun MessagesScreen(
 
     LaunchedEffect(messages.messages.size) {
         coroutineScope.launch {
-            listState.animateScrollToItem(messages.messages.size - 1)
+            val lastItemIndex = max(messages.messages.size - 1, 0)
+            listState.animateScrollToItem(lastItemIndex)
 
         }
     }
