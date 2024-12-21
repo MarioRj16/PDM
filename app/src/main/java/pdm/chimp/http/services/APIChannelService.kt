@@ -40,33 +40,49 @@ class APIChannelService(
         )
     }
 
-    override suspend fun listenToAllChannels(token: String) {
-        try {
+    override suspend fun listenToAllChannels(token: String, onEventReceived: (MessageOutputModel) -> Unit) {
 
-            android.util.Log.e("SSE","before ")
-            apiConnection.client.sse(
-                host = HOST,
-                port = PORT,
-                path = "$apiBaseUrl/listen",
-                request = {
-                    bearerAuth(token)
-                }
-            ) {
-                while (true) {
-                    android.util.Log.e("SSE","stateted to liste")
+            try {
+                android.util.Log.e("SSE", "Attempting to establish SSE connection...")
+
+                apiConnection.client.sse(
+                    scheme = "https",
+                    host = HOST,
+                    port = PORT,
+                    path = "$apiBaseUrl/listen",
+                    request = {
+                        bearerAuth(token)
+                    }
+                ) {
+                    android.util.Log.e("SSE", "SSE connection established.")
+
+                    // Collect incoming events
                     incoming.collect { event ->
-                        println("Listening to all channels")
-                        val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
-                        android.util.Log.e("SSE",messageEvent.content)
+                        android.util.Log.e("SSE", "Received event: $event")
 
+                        if (!event.data.isNullOrEmpty()) {
+                            try {
+                                val messageEvent = Json.decodeFromString<MessageOutputModel>(event.data!!)
+                                android.util.Log.e("SSE", "Decoded message content: ${messageEvent.content}")
 
+                                // Pass the decoded message to the callback
+                                onEventReceived(messageEvent)
+                            } catch (e: Exception) {
+                                android.util.Log.e("SSE", "Failed to decode event: ${e.message}")
+                            }
+                        } else {
+                            android.util.Log.e("SSE", "Event data is null or empty.")
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("SSE", "Error in SSE connection: ${e.message}")
+                e.printStackTrace()
+
             }
-        }catch (e: Exception){
-            android.util.Log.e("SSE", e.toString())
-        }
+
     }
+
 
     override suspend fun getChannel(channelId: Int, token: String): ChannelOutputModel {
         return apiConnection.callApi<Unit, ChannelOutputModel>(

@@ -13,9 +13,9 @@ import pdm.chimp.models.output.ChannelOutputModel
 import pdm.chimp.models.output.MessageListOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
 
-open class MessagesViewModel(
+class MessagesViewModel(
     private val chimpService: ChimpService,
-    private val preferences: PreferencesRepository
+    private val preferences: PreferencesRepository,
 ) : ChimpViewModel(preferences, chimpService) {
 
     private var _messagesState by mutableStateOf(MessagesState.IDLE)
@@ -28,6 +28,20 @@ open class MessagesViewModel(
     val channel get() = _channel
     val user_role get() = _user_role
 
+    init {
+        // Observe incoming messages and update the message list
+        viewModelScope.launch {
+            while(true){
+            incomingMessages.collect { messageEvent ->
+                if (messageEvent != null && messageEvent.channelId == _channel?.channelId) {
+                    _messages = _messages.copy(
+                        messages = _messages.messages + messageEvent
+                    )
+                }
+            }
+            }
+        }
+    }
 
     fun getMessages(channelId: Int) {
         _messagesState = MessagesState.LOADING
@@ -67,7 +81,9 @@ open class MessagesViewModel(
 
     private fun findMembership(channel: ChannelOutputModel) {
         viewModelScope.launch {
+            android.util.Log.d("MessagesScreen","Members: ${userInfo.userId}")
             channel.members.memberships.forEach {
+                android.util.Log.d("MessagesScreen","User: ${it.user.userId}, Role: ${it.role}")
                 if (it.user.userId == userInfo.userId) {
                     _user_role = it.role
                 }

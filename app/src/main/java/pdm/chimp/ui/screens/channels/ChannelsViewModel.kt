@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import pdm.chimp.ChimpService
 import pdm.chimp.DEFAULT_PAGE
-import pdm.chimp.DEFAULT_PAGE_SIZE
+import pdm.chimp.DEFAULT_PAGE_SIZE_SEARCH
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.ui.screens.ChimpViewModel
@@ -30,7 +30,7 @@ open class ChannelsViewModel (
         viewModelScope.launch {
             runCatching {
                 val token = preferences.getUserInfo()?.token ?: throw IllegalArgumentException("Token not found")
-                chimpService.channelService.listJoinedChannels(DEFAULT_PAGE, DEFAULT_PAGE_SIZE, token)
+                chimpService.channelService.listJoinedChannels(DEFAULT_PAGE, DEFAULT_PAGE_SIZE_SEARCH, token)
             }.onSuccess { result ->
                 _channels = result
                 _state = ChannelsState.SUCCESS

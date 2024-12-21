@@ -13,7 +13,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pdm.chimp.DEFAULT_PAGE
-import pdm.chimp.DEFAULT_PAGE_SIZE
 import pdm.chimp.R
 import pdm.chimp.models.output.ChannelListOutputModel
 import pdm.chimp.models.output.ChannelOutputModel
