@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -38,8 +39,8 @@ import pdm.chimp.ui.screens.shared.components.IconButton
 private const val LOGO_MAX_WIDTH_FACTOR = 0.6f
 private const val LOGO_MAX_HEIGHT_FACTOR = 0.5f
 private const val BUTTON_MAX_WIDTH_FACTOR = 0.5f
-
 private const val WELCOME_TEXT_PADDING = 14
+private const val WELCOME_TEXT_WIDTH_FACTOR = 0.9f
 
 @Composable
 fun HomeScreen(
@@ -79,7 +80,9 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth(WELCOME_TEXT_WIDTH_FACTOR)
                     .padding(bottom = WELCOME_TEXT_PADDING.dp)
+                    .testTag(HomeScreenTags.WelcomeText)
             )
+
             if (!loggedIn) {
                 IconButton(
                     onClick = onLoginClick,
@@ -89,23 +92,11 @@ fun HomeScreen(
                     text = stringResource(R.string.home_loginButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.LoginButton),
                     iconModifier = Modifier.size(24.dp)
                 )
-/* TODO(REMOVED REGISTER BUTTON
-                IconButton(
-                    onClick = onRegisterClick,
-                    enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING,
-                    painter = painterResource(R.drawable.icon_register),
-                    contentDescription = stringResource(R.string.home_registerButton_text),
-                    text = stringResource(R.string.home_registerButton_text),
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
-                    iconModifier = Modifier.size(24.dp)
-                )*/
             } else {
-
                 IconButton(
                     onClick = onFetchChannelsClick,
                     enabled = loadingState != HomeViewModel.HomeLoadingState.LOADING && loggedIn,
@@ -114,8 +105,9 @@ fun HomeScreen(
                     text = stringResource(R.string.home_channelsButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
-                    iconModifier = Modifier.size(24.dp) // Set icon size
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.FetchChannelsButton),
+                    iconModifier = Modifier.size(24.dp)
                 )
 
                 IconButton(
@@ -126,7 +118,8 @@ fun HomeScreen(
                     text = stringResource(R.string.home_searchButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.SearchChannelsButton),
                     iconModifier = Modifier.size(24.dp)
                 )
 
@@ -138,7 +131,8 @@ fun HomeScreen(
                     text = stringResource(R.string.home_createChannelButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.CreateChannelButton),
                     iconModifier = Modifier.size(24.dp)
                 )
 
@@ -150,7 +144,8 @@ fun HomeScreen(
                     text = stringResource(R.string.home_invitationsButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.FetchInvitationsButton),
                     iconModifier = Modifier.size(24.dp)
                 )
 
@@ -165,7 +160,8 @@ fun HomeScreen(
                     text = stringResource(R.string.home_invite_user_button_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.InviteUserButton),
                     iconModifier = Modifier.size(24.dp)
                 )
 
@@ -177,7 +173,8 @@ fun HomeScreen(
                     text = stringResource(R.string.home_logoutButton_text),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 8.dp)
+                        .testTag(HomeScreenTags.LogoutButton),
                     iconModifier = Modifier.size(24.dp)
                 )
             }
@@ -190,7 +187,8 @@ fun HomeScreen(
                 text = stringResource(R.string.home_about),
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 8.dp)
+                    .testTag(HomeScreenTags.AboutButton),
                 iconModifier = Modifier.size(24.dp)
             )
         }
@@ -208,12 +206,14 @@ fun HomeScreen(
     }
 }
 
+
 @Composable
 fun CreateChannelDialog(onDismiss: () -> Unit, onCreate: (String, Boolean) -> Unit) {
     var channelName by remember { mutableStateOf("") }
     var isPublic by remember { mutableStateOf(true) }
 
     AlertDialog(
+        modifier = Modifier.testTag(HomeScreenTags.CreateChannelDialog),
         onDismissRequest = onDismiss,
         title = {
             Text(text = "Create Channel")
@@ -264,6 +264,7 @@ fun InviteDialog(inviteLink: String, onDismiss: () -> Unit) {
     val clipboardManager = LocalClipboardManager.current
 
     AlertDialog(
+        modifier = Modifier.testTag(HomeScreenTags.InviteDialog),
         onDismissRequest = onDismiss,
         title = {
             Text(text = "Invite Token")
@@ -286,8 +287,6 @@ fun InviteDialog(inviteLink: String, onDismiss: () -> Unit) {
         }
     )
 }
-
-private const val WELCOME_TEXT_WIDTH_FACTOR = 0.9f
 
 @Preview
 @Composable

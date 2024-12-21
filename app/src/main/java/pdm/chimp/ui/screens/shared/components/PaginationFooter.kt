@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -17,13 +18,13 @@ fun PaginationFooter(
     hasPrevious: Boolean,
     hasNext: Boolean,
     currentPage: Int,
+    tag: String? = null,
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp),
+        modifier = if (tag == null) Modifier.fillMaxWidth().padding(top = 16.dp)
+        else Modifier.fillMaxWidth().padding(top = 16.dp).testTag(tag),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Button(

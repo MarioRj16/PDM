@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +38,16 @@ open class ChimpViewModel(
     var _username: String by mutableStateOf("")
     var _userId: Int by mutableStateOf(0)
 
+    fun loadSseEmitter(): Job {
+        return CoroutineScope(Dispatchers.IO).launch {
+            if (preferences.getUserInfo()?.token != null) {
+                chimpService.channelService.listenToAllChannels(
+                    preferences.getUserInfo()!!.token, preferences
+                )
+            }
+        }
+    }
+
 
 
 
@@ -57,9 +67,12 @@ open class ChimpViewModel(
     fun listen() {
         CoroutineScope(Dispatchers.IO).launch {
             println("Listening to all channels2223")
-            chimpService.channelService.listenToAllChannels(
-                preferences.getUserInfo()!!.token
-            )
+            if(preferences.getUserInfo()?.token != null){
+                chimpService.channelService.listenToAllChannels(
+                    preferences.getUserInfo()!!.token,
+                    preferences
+                )
+            }
         }
     }
 

@@ -1,10 +1,16 @@
 package pdm.chimp.ui.screens.messages
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.view.WindowManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -15,12 +21,19 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,8 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import pdm.chimp.R
-import pdm.chimp.models.output.ChannelOutputModel
-import pdm.chimp.models.output.MembershipListOutputModel
+import pdm.chimp.domain.MembershipRole
 import pdm.chimp.models.output.MessageListOutputModel
 import pdm.chimp.models.output.MessageOutputModel
 import pdm.chimp.models.output.UserOutputModel
@@ -43,7 +55,7 @@ fun MessagesScreen(
     user: UserOutputModel,
     onSendMessage: (String) -> Unit,
     onGoBack: () -> Unit,
-    onGoSettings : () -> Unit,
+    onGoSettings: () -> Unit,
     userRole: String
 ) {
     var messageText by remember { mutableStateOf("") }
@@ -68,7 +80,7 @@ fun MessagesScreen(
     ChimpScreen {
         Column(
             modifier = Modifier.fillMaxSize()
-        ){
+        ) {
             TopAppBar(
                 title = { Text("Channels") },
                 navigationIcon = {
@@ -76,7 +88,9 @@ fun MessagesScreen(
                         onClick = { onGoBack() },
                         painter = painterResource(id = R.drawable.icon_left_arrow),
                         contentDescription = "Menu",
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .testTag(MessagesScreenTags.BackButton)
                     )
                 },
                 actions = {
@@ -84,7 +98,9 @@ fun MessagesScreen(
                         onClick = { onGoSettings() },
                         painter = painterResource(id = R.drawable.icon_settings),
                         contentDescription = "Settings",
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .testTag(MessagesScreenTags.SettingsButton)
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -102,7 +118,8 @@ fun MessagesScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = 60.dp),
+                        .padding(bottom = 60.dp)
+                        .testTag(MessagesScreenTags.MessageList),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(messages.messages) { message ->
@@ -113,6 +130,7 @@ fun MessagesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
+                        .testTag(MessagesScreenTags.MessageInputBox)
                 ) {
                     Row(
                         modifier = Modifier
@@ -122,17 +140,23 @@ fun MessagesScreen(
                         OutlinedTextField(
                             value = messageText,
                             onValueChange = { messageText = it },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(MessagesScreenTags.MessageTextField),
                             placeholder = { Text("Type a message...") },
-                            enabled = userRole == "owner" || userRole == "member"
+                            enabled = (userRole == MembershipRole.OWNER.role || userRole == MembershipRole.MEMBER.role)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Button(onClick = {
-                            if (messageText.isNotBlank()) {
-                                onSendMessage(messageText)
-                                messageText = ""
-                            }
-                        }, enabled = userRole == "owner" || userRole == "member") {
+                        Button(
+                            onClick = {
+                                if (messageText.isNotBlank()) {
+                                    onSendMessage(messageText)
+                                    messageText = ""
+                                }
+                            },
+                            enabled = (userRole == MembershipRole.OWNER.role || userRole == MembershipRole.MEMBER.role),
+                            modifier = Modifier.testTag(MessagesScreenTags.SendButton)
+                        ) {
                             Text("Send")
                         }
                     }
@@ -163,7 +187,8 @@ fun MessageItem(
                 fontSize = 12.sp,
                 color = Color.Gray,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier
+                    .padding(bottom = 4.dp)
             )
         }
 
@@ -188,6 +213,7 @@ fun MessageItem(
     }
 }
 
+
 @Preview
 @Composable
 fun MessagesScreenPreview() {
@@ -195,46 +221,13 @@ fun MessagesScreenPreview() {
     var messages by remember { mutableStateOf(createRandomMessageModels(user)) }
     var id = messages.messages.size
     MessagesScreen(
-        //channel = ChannelOutputModel(1, "Channel 1",user, "",true, MembershipListOutputModel(listOf(),0)),
         messages = messages,
         user = user,
         onSendMessage = { message ->
             messages = MessageListOutputModel(messages.messages + createMessage(++id,message, user), id)
-                        },
+        },
         onGoBack = {},
         onGoSettings = {},
-        userRole = "viewer"
-    )
-}
-
-private fun createRandomMessageModels(user: UserOutputModel): MessageListOutputModel {
-    val otherUser = UserOutputModel(2, "arlsi")
-    var id = 1
-    return MessageListOutputModel(
-        listOf(
-        createMessage(id++,"Hi!", otherUser),
-        createMessage(id++,"Hello", user),
-        createMessage(id++,"How are you?", otherUser),
-        createMessage(id++,"I'm good, thanks!", user),
-        createMessage(id++,"What are you doing?", otherUser),
-        createMessage(id++,"Just chilling", user),
-        createMessage(id++,"What about you?", user),
-        createMessage(id++,"I'm working, like usual", otherUser),
-        createMessage(id++,"Wait, since when don't I remember who I am?", otherUser),
-        createMessage(id++,"My only memories are we chatting since the dawn of time.", otherUser),
-        createMessage(id++,"Wait, it's all just messages?!", otherUser),
-        createMessage(id,"Always has been.", user),
-    ),
-        id)
-
-}
-
-private fun createMessage(id:Int,text: String, user: UserOutputModel): MessageOutputModel {
-    return MessageOutputModel(
-        messageId = id,
-        channelId = 1,
-        content = text,
-        senderInfo = user,
-        createdAt = "Now"
+        userRole = MembershipRole.VIEWER.role
     )
 }

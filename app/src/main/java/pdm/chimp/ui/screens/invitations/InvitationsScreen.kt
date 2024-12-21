@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,8 +30,6 @@ fun InvitationsScreen(
     declineInvite: (Int) -> Unit,
     onBackClick: () -> Unit
 ) {
-
-
     ChimpScreen {
         Column(
             modifier = Modifier
@@ -44,15 +43,16 @@ fun InvitationsScreen(
                         onClick = { onBackClick() },
                         painter = painterResource(id = R.drawable.icon_left_arrow),
                         contentDescription = "Menu",
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .testTag(InvitationsScreenTags.BackButton) // Tag for Back button
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color(0xFF001F4D), // Dark blue background color
                     titleContentColor = Color.White, // White title color
                     actionIconContentColor = Color.White,
-
-                    ),
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
@@ -65,15 +65,16 @@ fun InvitationsScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f), // Allows LazyColumn to take available space but not overlap footer
+                    modifier = Modifier
+                        .weight(1f) // Allows LazyColumn to take available space but not overlap footer
+                        .testTag(InvitationsScreenTags.InvitationList), // Tag for LazyColumn
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(invitations.invitations) { invitation ->
                         InvitationItem(
                             invitation = invitation,
-                            //TODO(CONFIRM IF ITS THE CHANNELINVITATION ID OR CHANNEL ID
-                            onAccept = {acceptInvite(invitation.channel.channelId) },
-                            onDecline = {declineInvite(invitation.channel.channelId) }
+                            onAccept = { acceptInvite(invitation.channel.channelId) },
+                            onDecline = { declineInvite(invitation.channel.channelId) }
                         )
                     }
                 }
@@ -82,7 +83,8 @@ fun InvitationsScreen(
                     hasNext = invitations.hasNext,
                     currentPage = invitations.page,
                     onPrevious = { loadPreviousPage() },
-                    onNext = { loadNextPage() }
+                    onNext = { loadNextPage() },
+                    tag = InvitationsScreenTags.PaginationFooter
                 )
             }
         }
@@ -96,7 +98,9 @@ fun InvitationItem(
     onDecline: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("${InvitationsScreenTags.InvitationItem}-${invitation.channel.channelId}"),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -118,11 +122,16 @@ fun InvitationItem(
             ) {
                 Button(
                     onClick = onAccept,
-                    modifier = Modifier.padding(end = 8.dp)
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .testTag("${InvitationsScreenTags.AcceptButton}-${invitation.channel.channelId}") // Tag for Accept button
                 ) {
                     Text("Accept")
                 }
-                Button(onClick = onDecline) {
+                Button(
+                    onClick = onDecline,
+                    modifier = Modifier.testTag("${InvitationsScreenTags.DeclineButton}-${invitation.channel.channelId}") // Tag for Decline button
+                ) {
                     Text("Decline")
                 }
             }
@@ -130,62 +139,16 @@ fun InvitationItem(
     }
 }
 
+
 @Preview
 @Composable
 fun InvitationsScreenPreview() {
     InvitationsScreen(
-        invitations = InvitationsListOutputModel(
-            hasNext = false,
-            hasPrevious = false,
-            page = 1,
-            pageSize = 10,
-            totalPages = 1,
-            totalSize = 10,
-            previousPage = null,
-            nextPage = null,
-            invitations = listOf(
-                ChannelInvitationOutputModel(
-                    channelInvitationId = 1,
-                    role = "Owner",
-
-                    inviter = UserOutputModel(
-                        userId = 1,
-                        username = "inviter"
-                    ),
-                    channel = pdm.chimp.models.output.ChannelOutputModel(
-                        channelId = 1,
-                        channelName = "Channel 1",
-                        owner = UserOutputModel(
-                            userId = 2,
-                            username = "owner"
-                        ),
-                        createdAt = "2021-09-01T12:00:00",
-                        isPublic = true,
-                        members = pdm.chimp.models.output.MembershipListOutputModel(
-                            memberships = listOf(
-                                pdm.chimp.models.output.MembershipOutputModel(
-                                    membershipId = 1,
-                                    user = UserOutputModel(
-                                        userId = 1,
-                                        username = "member"
-                                    ),
-                                    channelId = 1,
-                                    role = "Member",
-                                    joinedAt = "2021-09-01T12:00:00"
-                                )
-                            ),
-                            size = 1
-                        )
-                    ),
-                    createdAt = "2021-09-01T12:00:00",
-                    inviteeId = 1
-                )
-            )
-        ),
-        loadPreviousPage = {},
-        loadNextPage = {},
-        acceptInvite = {},
-        declineInvite = {},
-        onBackClick = {}
+        invitations = mockInvitations,
+        loadPreviousPage = loadPreviousPage,
+        loadNextPage = loadNextPage,
+        acceptInvite = acceptInvite,
+        declineInvite = declineInvite,
+        onBackClick = onBackClick
     )
 }

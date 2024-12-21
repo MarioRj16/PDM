@@ -55,10 +55,9 @@ class HomeActivity: ChimpsActivity(){
         super.onCreate(savedInstanceState)
 
 
-
         viewModel.loadHome()
-        //viewModel.listen()
         viewModel.createRegistrationToken() // If you delete this line, the first time you click on "Invite User" you will have no token
+        viewModel.listen()
         setContent{
             HomeScreen(
                 loggedIn = viewModel.isLoggedIn,
