@@ -54,7 +54,6 @@ class MessagesActivity : ChimpsActivity() {
                                 },
                                 onLeaveChannel = {
                                     viewModel.leaveChannel(channel.channelId)
-                                    finish() // Exit MessagesActivity after leaving the channel
                                 },
                                 onGoBack = { showChannelInfo = false }
                             )

@@ -30,7 +30,7 @@ open class ChannelsViewModel (
         viewModelScope.launch {
             runCatching {
                 val token = preferences.getUserInfo()?.token ?: throw IllegalArgumentException("Token not found")
-                chimpService.channelService.listJoinedChannels(DEFAULT_PAGE, DEFAULT_PAGE_SIZE_SEARCH, token)
+                chimpService.channelService.listJoinedChannels(DEFAULT_PAGE, Int.MAX_VALUE, token)
             }.onSuccess { result ->
                 _channels = result
                 _state = ChannelsState.SUCCESS

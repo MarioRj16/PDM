@@ -149,12 +149,17 @@ class APIChannelService(
         inviteeRole: String,
         token: String
     ) {
-        apiConnection.callApi<InvitationInputModel, Unit>(
-            method = Method.POST,
-            url = "$apiBaseUrl/$channelId/members",
-            data = InvitationInputModel(inviteeUsername, inviteeRole),
-            token = token
-        )
+        try {
+
+            apiConnection.callApi<InvitationInputModel, Unit>(
+                method = Method.POST,
+                url = "$apiBaseUrl/$channelId/members",
+                data = InvitationInputModel(inviteeUsername, inviteeRole),
+                token = token
+            )
+        }catch (e:Exception){
+            android.util.Log.e("APIChannelService", "Error in inviteMember: ${e.message}")
+        }
     }
 
     override suspend fun listInvitations(
@@ -186,10 +191,14 @@ class APIChannelService(
     }
 
     override suspend fun leaveChannel(channelId: Int, token: String) {
+        try{
         apiConnection.callApi<Unit, Unit>(
             method = Method.DELETE,
             url = "$apiBaseUrl/$channelId/members",
             token = token
         )
+        }catch (e:Exception){
+            android.util.Log.e("APIChannelService", "Error in leaveChannel: ${e.message}")
+        }
     }
 }
