@@ -3,6 +3,6 @@
 Opção C
 
 - Rafael Nicolau [50546]
-- Mário Rijo [50541]
+- Mário Rijo [50561]
 
-Vídeo de desmonstração: https://youtu.be/1Q6Z9Z9Z9Z9
+Vídeo de desmonstração: https://youtu.be/k6cifb_j62c
