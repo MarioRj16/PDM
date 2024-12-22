@@ -5,6 +5,7 @@ import io.ktor.client.request.bearerAuth
 import kotlinx.serialization.json.Json
 import pdm.chimp.HOST
 import pdm.chimp.PORT
+import pdm.chimp.PROTOCOL
 import pdm.chimp.URI
 import pdm.chimp.domain.PreferencesRepository
 import pdm.chimp.domain.service.ChannelService
@@ -46,7 +47,7 @@ class APIChannelService(
                 android.util.Log.e("SSE", "Attempting to establish SSE connection...")
 
                 apiConnection.client.sse(
-                    scheme = "https",
+                    scheme = PROTOCOL,
                     host = HOST,
                     port = PORT,
                     path = "$apiBaseUrl/listen",
